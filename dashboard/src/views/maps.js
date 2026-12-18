@@ -76,7 +76,7 @@ export function renderMaps() {
       <div class="sectionHead"><div><h2>Best maps</h2>
         <p class="sub">Maps with ${MIN_GAMES}+ games in ${escapeHtml(periodPhrase())}. Click one to open it.</p></div></div>
       ${ranked.length < 2 ? emptyState(`Not enough maps with ${MIN_GAMES}+ games to rank yet.`) : `
-      <div class="rankGrid two">${rankings.map(r => rankingList(r)).join('')}</div>`}
+      <div class="rankGrid">${rankings.map(r => rankingList(r)).join('')}</div>`}
       </div>
       <div class="card detailCard">${detailHtml(summaries.find(s => s.key === selectedMap))}</div>
     </div>`;
@@ -92,7 +92,7 @@ export function renderMaps() {
 }
 
 function rankingSpecs(ranked) {
-  const by = (stat, low = false) => ranked.filter(s => s.stats[stat] !== null)
+  const by = (stat, low = false, keep = () => true) => ranked.filter(s => s.stats[stat] !== null && keep(s))
     .sort((a, b) => (low ? a.stats[stat] - b.stats[stat] : b.stats[stat] - a.stats[stat])).slice(0, 8)
     .map(s => ({ label: s.key, value: s.stats[stat], sub: `${mapTypeOf(s.key)} · ${plural(s.games, 'game')}` }));
   return [
@@ -101,6 +101,10 @@ function rankingSpecs(ranked) {
         .map(s => ({ label: s.key, value: s.winPct, sub: `${s.wins}W ${s.losses}L` })) },
     { id: 'rmDamage', stat: 'Damage', title: 'Most damage', sub: statUnit('Damage'), items: by('Damage') },
     { id: 'rmElims', stat: 'Elims', title: 'Most eliminations', sub: statUnit('Elims'), items: by('Elims') },
+    { id: 'rmAssists', stat: 'Assists', title: 'Most assists', sub: statUnit('Assists'), items: by('Assists') },
+    // Healing from support games, and only on maps with 3+ of them.
+    { id: 'rmHealing', stat: 'Healing', title: 'Most healing', sub: `${statUnit('Healing')} · support games`,
+      items: by('Healing', false, s => s.rows.filter(isHealerRow).length >= MIN_GAMES) },
     { id: 'rmDeaths', stat: 'Deaths', title: 'Fewest deaths', sub: statUnit('Deaths'), low: true, items: by('Deaths', true) },
   ].filter(r => r.items.length);
 }
