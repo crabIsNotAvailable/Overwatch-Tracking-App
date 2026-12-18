@@ -19,6 +19,7 @@ const OW_PORTRAITS = {
     "Genji":  "Genji.webp",
     "Hanzo":  "Hanzo.webp",
     "Hazard":  "Hazard.webp",
+    "Hudson":  "Hudson.webp",
     "Illari":  "Illari.webp",
     "Jetpack Cat":  "JetpackCat.webp",
     "Junker Queen":  "JunkerQueen.webp",

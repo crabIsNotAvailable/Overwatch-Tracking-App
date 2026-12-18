@@ -5,7 +5,9 @@
 
 body {
   margin: 0;
-  padding: 0 32px 64px;
+  /* Bottom padding clears the period bar, which floats over the page. */
+  /* Sides: 10% of the window for breathing room, never less than 16px. */
+  padding: 0 max(16px, 10vw) 96px;
   background: var(--plane);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -27,23 +29,27 @@ code { font-size: 12px; }
 
 /* ---------- header & nav ---------- */
 
+/* Three columns with equal outer tracks, so the tabs sit dead centre no
+   matter how wide the account name or the save status gets. */
 header {
-  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 24px;
   padding: 20px 0 18px;
 }
+.headerEnd { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .sub { color: var(--ink-muted); font-size: 13px; }
 
 /* Tabs are a segmented pill: one track, the active tab a raised pill on it. */
 nav {
-  display: flex; gap: 2px; padding: 4px; margin-left: auto;
+  display: flex; gap: 4px; padding: 5px;
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-pill);
 }
 nav button {
   background: none; border: none; color: var(--ink-muted);
-  padding: 6px 16px; border-radius: var(--radius-pill); cursor: pointer;
-  font: inherit; font-size: 13px; font-weight: 550;
+  min-width: 120px; padding: 9px 26px; border-radius: var(--radius-pill); cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 600;
 }
 nav button:hover { color: var(--ink); }
 nav button.active { background: var(--accent); color: var(--accent-ink); }
@@ -141,7 +147,7 @@ tr.pickable.picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .chartCard {
   display: flex; flex-direction: column;
   padding: 20px 22px 14px;
-  height: clamp(300px, 40vh, 460px);
+  height: clamp(220px, 27vh, 300px);
 }
 .chartBox { position: relative; flex: 1; min-height: 0; }
 .cardHead {
@@ -190,7 +196,6 @@ tbody tr:hover { background: var(--surface-hover); }
    of view. Flex rather than a fixed calc() so the filter block above can be
    any height without the panes having to know about it; the calc() only
    accounts for the header. */
-#panel-matches { display: flex; flex-direction: column; height: calc(100vh - 96px); min-height: 520px; }
 .filterBlock { flex: none; }
 .matchLayout {
   display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 16px;
@@ -200,11 +205,16 @@ tbody tr:hover { background: var(--surface-hover); }
 /* Room for the detail card's shadow, which the scroll box would otherwise clip. */
 .matchDetailPane { padding: 0 4px 4px 0; }
 
+/* On smaller windows 10% eats too much of the tables; back to 5%. */
+@media (max-width: 1400px) {
+  body { padding-left: max(16px, 5vw); padding-right: max(16px, 5vw); }
+}
 @media (max-width: 900px) {
   .matchLayout { grid-template-columns: 1fr; height: auto; }
   .matchList { max-height: 40vh; }
   .chartGrid { grid-template-columns: 1fr; }
-  nav { margin-left: 0; }
+  nav { overflow-x: auto; }
+  nav button { min-width: 0; padding: 8px 14px; white-space: nowrap; }
 }
 
 .filterRow {

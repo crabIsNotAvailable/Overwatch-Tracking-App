@@ -26,22 +26,22 @@
      true pink but too hot at 100% saturation. This page is the same hue at
      65%. Inks are deeper steps of that hue; minimums are across page, card,
      hover and highlight. */
-  --plane:          #f4cbd7;
-  --surface:        #fff1f5;   /* 1.33:1 against the page */
-  --surface-hover:  #fbe1e9;
-  --highlight:      #f1bccb;   /* selected row, active list item; 1.50:1 on the card */
-  --border:         rgba(214, 120, 150, 0.26);
-  --grid:           #f6d6df;
-  --baseline:       #e7a3b8;
-  --shadow:         0 1px 2px rgba(150, 40, 80, 0.05), 0 10px 30px -14px rgba(190, 80, 120, 0.16);
+  --plane:          #e6aec0;   /* darker pink page (2026-12-18: the lighter one read too bright) */
+  --surface:        #fbe3ea;   /* pastel pink cards, not white; 1.55:1 against the page */
+  --surface-hover:  #f6d3de;
+  --highlight:      #efbccc;   /* selected row, active list item */
+  --border:         rgba(190, 95, 130, 0.28);
+  --grid:           #f1cdd8;
+  --baseline:       #d98fa8;
+  --shadow:         0 1px 3px rgba(110, 25, 60, 0.12), 0 12px 28px -12px rgba(110, 25, 60, 0.30);
 
   --ink:            #2b1a23;   /* 10.0:1 minimum */
   --ink-2:          #5c4150;   /*  5.5:1 minimum */
-  --ink-muted:      #674755;   /*  4.9:1 minimum */
+  --ink-muted:      #5e3e4c;   /*  4.9:1 on the page, 5.6:1 on highlight */
 
-  --accent:         #8e2c55;   /* 4.8:1 minimum as text; white on it 8.0:1 */
+  --accent:         #86264f;   /* 4.6:1 minimum as text; white on it 8.7:1 */
   --accent-ink:     #ffffff;
-  --accent-soft:    #f1bccb;
+  --accent-soft:    #efbccc;
   --enemy-mark:     #e3b0c0;
 
   /* Chart series: rose / dark gold / blue. Validated against both the page
@@ -52,7 +52,7 @@
   --series-1:       #c0306a;
   --series-2:       #8a6a00;
   --series-3:       #1d6aa0;
-  --chart-grid:     #f6d6df;
+  --chart-grid:     #f1cdd8;
 
   --good:           #145c2b;   /* 4.9:1 minimum */
   --critical:       #9c1d2e;   /* 4.9:1 minimum */
@@ -81,15 +81,18 @@
   --border:         rgba(183, 163, 203, 0.14);
   --grid:           rgba(183, 163, 203, 0.09);
   --baseline:       #43356a;
-  --shadow:         none;
+  /* On a near-black page a plain dark shadow barely shows, so it's deep and
+     offset, with a faint periwinkle glow underneath to lift the cards. */
+  --shadow:         0 2px 4px rgba(0, 0, 0, 0.6), 0 18px 36px -12px rgba(0, 0, 0, 0.95), 0 14px 42px -17px rgba(184, 182, 246, 0.22);
 
   --ink:            #f1edf7;   /* 13.6:1 on the card */
   --ink-2:          #c4c4c4;   /*  9.0:1 */
   --ink-muted:      #9c96ae;   /*  5.5:1 on the card, 5.0:1 on hover */
 
-  /* "Kuromi": black and violet, with the pink of her skull as the one
-     accent - active buttons, the selected tab, links. */
-  --accent:         #f2a7c8;   /* 8.3:1 as text on the card */
+  /* "Kuromi": black and violet, with a pastel periwinkle as the one accent -
+     active buttons, the selected tab, links. No pink in this theme (the user's
+     call, 2026-12-18): it was the skull's pink until then. */
+  --accent:         #b8b6f6;   /* pastel blue-violet */
   --accent-ink:     #0a0810;   /* 10.6:1 on the accent */
   --accent-soft:    #4b3a74;
   --enemy-mark:     #5a4d80;
@@ -102,7 +105,7 @@
   --chart-grid:     rgba(183, 163, 203, 0.08);
 
   --good:           #4cc38a;   /* 7.1:1 */
-  --critical:       #f2777f;   /* 5.8:1 */
+  --critical:       #f26b5e;   /* a red-orange rather than the old pinkish red */
   --warning:        #e7b552;
   --warning-ink:    #e7b552;   /* 8.3:1 */
 

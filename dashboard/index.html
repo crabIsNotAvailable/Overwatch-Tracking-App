@@ -22,27 +22,6 @@
 
 <datalist id="mapNames"></datalist>
 
-<header>
-  <div class="brand">
-    <h1>Overwatch Match Tracker</h1>
-    <span class="sub" id="matchCount"></span>
-  </div>
-  <nav>
-    <button data-tab="overview" class="active">Overview</button>
-    <button data-tab="matches">Matches</button>
-    <button data-tab="everyone">Everyone seen</button>
-  </nav>
-  <div class="account">
-    <span class="saveStatus" id="saveStatus" role="status" aria-live="polite"></span>
-    <span class="sub" id="userEmail"></span>
-    <button class="ghost small" id="signOutBtn" type="button">Sign out</button>
-  </div>
-  <button class="iconBtn" id="themeToggle" type="button" aria-label="Switch theme">
-    <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
-</header>
-
 <!-- Shown until you're signed in and the matches have loaded. -->
 <div class="gate" id="gate">
   <div class="gateCard">
@@ -52,55 +31,82 @@
   </div>
 </div>
 
-<!-- ============ OVERVIEW: one tracked player at a time ============ -->
-<section id="panel-overview">
-  <!-- Who and in what unit sit on one line; the hero row below narrows it. -->
-  <div class="toolbar">
-    <div class="chips" id="playerChips"></div>
-    <div class="chips rateChips" id="rateChips"></div>
+<header>
+  <!-- Whose stats these are. A picture in public/avatars/<name>.png replaces
+       the initial. -->
+  <div class="accountPicker">
+    <button class="accountBtn" id="accountBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Choose account"></button>
+    <div class="accountTitle">
+      <span class="accountName" id="accountName"></span>
+      <span class="sub" id="matchCount"></span>
+    </div>
+    <div class="accountMenu" id="accountMenu" role="menu" hidden>
+      <p class="menuLabel">View stats for</p>
+      <div id="accountList"></div>
+      <div class="menuFoot">
+        <button class="menuLink" id="everyoneLink" type="button">Everyone seen &mdash; fix misread names</button>
+        <span class="sub" id="userEmail"></span>
+        <button class="ghost small" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </div>
   </div>
-  <div class="chips heroChips" id="heroChips"></div>
-  <div id="overviewBody"></div>
-</section>
+  <nav>
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="heroes">Heroes</button>
+    <button data-tab="maps">Maps</button>
+    <button data-tab="matches">Match History</button>
+    <button data-tab="profile">Profile</button>
+  </nav>
+  <div class="headerEnd">
+  <span class="saveStatus" id="saveStatus" role="status" aria-live="polite"></span>
+  <button class="iconBtn" id="themeToggle" type="button" aria-label="Switch theme">
+    <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  </div>
+</header>
 
-<!-- ============ MATCHES: the scoreboard, editable ============ -->
+<!-- What's counted, on every tab: map type, role, and the unit stats are in. -->
+<div class="scopeBar">
+  <div class="segmented" id="mapTypeSeg" aria-label="Map type"></div>
+  <div class="segmented" id="roleSeg" aria-label="Role"></div>
+  <div class="segmented" id="rateSeg" aria-label="Show stats"></div>
+</div>
+
+<section id="panel-overview"><div id="overviewBody"></div></section>
+<section id="panel-heroes" hidden><div id="heroesBody"></div></section>
+<section id="panel-maps" hidden><div id="mapsBody"></div></section>
+
 <section id="panel-matches" hidden>
   <div class="filterBlock">
-    <div class="chips" id="filterPlayerChips"></div>
     <div class="chips heroChips" id="filterHeroChips"></div>
     <div class="filterRow">
-      <label class="matchField">Map
-        <select id="filterMap"></select>
-      </label>
+      <label class="matchField">Map <select id="filterMap"></select></label>
       <button class="ghost" id="clearFilters" hidden>Clear</button>
       <span class="sub" id="filterCount"></span>
     </div>
   </div>
-  <div class="matchLayout">
-    <div class="matchList" id="matchList"></div>
-    <div class="matchDetailPane" id="matchDetail"></div>
+  <div class="mhList" id="matchList"></div>
+</section>
+
+<section id="panel-profile" hidden><div id="profileBody"></div></section>
+
+<section id="panel-everyone" hidden>
+  <h2>Everyone the tracker has seen</h2>
+  <p class="sub">Names read straight off the scoreboard. Overwatch's font is hard on OCR, so
+    strangers often come through garbled &mdash; fix one here and every future capture of
+    that player is recognised automatically.</p>
+  <div class="tableCard">
+    <table><thead><tr id="everyoneHead"></tr></thead><tbody id="everyoneBody"></tbody></table>
   </div>
 </section>
 
-<!-- ============ EVERYONE: rename misread players ============ -->
-<section id="panel-everyone" hidden>
-  <h2>Everyone the tracker has seen</h2>
-  <p class="sub">
-    Names read straight off the scoreboard. Overwatch's font is hard on OCR, so
-    strangers often come through garbled &mdash; fix one here and every future
-    capture of that player is recognised automatically.
-  </p>
-  <div class="chips rateChips" id="everyoneRateChips"></div>
-  <div class="tableCard">
-    <table>
-      <thead>
-        <tr id="everyoneHead">
-        </tr>
-      </thead>
-      <tbody id="everyoneBody"></tbody>
-    </table>
-  </div>
-</section>
+<!-- Which games, on every tab. -->
+<div class="periodBar">
+  <div class="segmented" id="periodSeg" aria-label="Period"></div>
+  <!-- Opened by the ^ on the active Week/Month/Year: pick a specific one. -->
+  <div class="periodMenu" id="periodMenu" role="menu" hidden></div>
+</div>
 
 <!-- The matches come from the database (src/db.js). Only the hero portrait
      manifest is still a plain script, written into public/ by

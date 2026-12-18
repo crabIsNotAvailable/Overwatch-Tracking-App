@@ -10,6 +10,7 @@ export function chartTheme() {
   const v = name => css.getPropertyValue(name).trim();
   return {
     series: [v('--series-1'), v('--series-2'), v('--series-3')],
+    accent: v('--accent'),
     surface: v('--surface'),
     ink: v('--ink'),
     inkMuted: v('--ink-muted'),

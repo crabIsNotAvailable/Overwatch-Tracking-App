@@ -1,0 +1,841 @@
+/* The tab layouts: account picker, the scope and period bars, the Overview
+   cluster, the Heroes / Maps / Trends tabs and the Match History rows. Like
+   style.css, every colour is a role from tokens.css. */
+
+/* ---------- account picker ---------- */
+
+.accountPicker { position: relative; display: flex; align-items: center; gap: 12px; }
+.accountBtn { padding: 0; border: none; background: none; cursor: pointer; border-radius: 50%; }
+.accountBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* A circle with a ring in the accent: the picture goes inside, or the first
+   letter until there is one. */
+.avatar {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  border-radius: 50%; overflow: hidden;
+  background: var(--highlight); color: var(--ink); font-weight: 700;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.accountTitle { display: flex; flex-direction: column; line-height: 1.25; }
+.accountName { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.accountMenu {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; min-width: 280px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+  box-shadow: var(--shadow), 0 16px 40px -16px rgba(0, 0, 0, 0.35); padding: 10px;
+}
+.accountMenu[hidden] { display: none; }
+.menuLabel { color: var(--ink-muted); font-size: 12px; margin: 4px 8px 6px; }
+.accountItem {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px;
+  background: none; border: none; border-radius: var(--radius-inner); cursor: pointer;
+  color: var(--ink); font: inherit; text-align: left;
+}
+.accountItem:hover { background: var(--surface-hover); }
+.accountItem.active { background: var(--highlight); }
+.accountItem > span:last-child { display: flex; flex-direction: column; }
+.menuFoot {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--grid); margin-top: 8px; padding: 10px 8px 2px;
+}
+.menuLink {
+  background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 13px;
+  color: var(--accent); text-align: left; width: 100%;
+}
+
+/* ---------- scope bar (top) and period bar (bottom) ---------- */
+
+.scopeBar { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
+/* Floats at the bottom of the window on every tab: which games is the one
+   question every view answers to, so it is always in reach. */
+.periodBar {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10;
+  border-radius: var(--radius-pill); box-shadow: var(--shadow), 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+}
+.periodBar .segmented { padding: 4px; }
+.periodBar .chip { padding: 7px 18px; font-weight: 550; }
+.periodBar .chip.active { background: var(--accent); color: var(--accent-ink); }
+/* The active Week/Month/Year: its label plus a ^ that opens the picker. */
+.periodBar .pickChip { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 0; }
+.pickChip button { border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pickChip .pickLabel { padding: 7px 4px 7px 18px; white-space: nowrap; }
+.pickChip .pickCaret {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+}
+.pickChip .pickCaret:hover, .pickChip .pickCaret[aria-expanded="true"] { background: rgba(255, 255, 255, 0.22); }
+.pickChip .pickCaret[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pickChip .pickCaret svg { transition: transform 0.15s ease; }
+.periodMenu {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  width: 260px; padding: 10px 6px 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+  box-shadow: var(--shadow), 0 16px 40px -16px rgba(0, 0, 0, 0.45);
+}
+.periodMenu .menuLabel { margin: 0 10px 6px; }
+.periodList { max-height: min(50vh, 360px); overflow-y: auto; }
+.periodItem {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%;
+  padding: 8px 10px; border: none; background: none; border-radius: var(--radius-inner);
+  color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.periodItem:hover { background: var(--surface-hover); }
+.periodItem.active { background: var(--highlight); font-weight: 600; }
+
+/* ---------- cards and section heads ---------- */
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 18px 20px;
+}
+.emptyCard { margin-top: 8px; }
+.sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 30px 0 12px; }
+.sectionHead h2 { margin: 0; }
+.sectionHead .sub { margin: 2px 0 0; }
+.pill {
+  display: inline-block; padding: 1px 9px; border-radius: var(--radius-pill);
+  border: 1px solid var(--baseline); color: var(--ink-2); font-size: 11px; font-weight: 550;
+}
+.arrowBtn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none;
+  border-radius: 50%; border: 1px solid var(--border); background: none; color: var(--ink-muted); cursor: pointer;
+}
+.arrowBtn:hover { color: var(--ink); border-color: var(--baseline); background: var(--surface-hover); }
+
+/* An on/off pill - the trend-line switch. The dash is the trend line's own
+   look, so the control shows what it draws. */
+.toggle {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill);
+  color: var(--ink-muted); font: inherit; font-size: 13px; padding: 6px 14px;
+}
+.toggle .dash { width: 18px; border-top: 2px dashed currentColor; }
+.toggle.on { background: var(--highlight); color: var(--ink); border-color: var(--highlight); }
+
+/* Win rate as a short bar under the number, in the neutral accent: the
+   win/loss colours stay reserved for actual results. */
+.winBar { display: block; height: 4px; border-radius: 4px; background: var(--grid); overflow: hidden; margin-top: 4px; }
+.winBar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* ---------- overview ---------- */
+
+.overviewMain { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin-top: 4px; }
+.cluster .sectionHead { margin-top: 26px; }
+/* The hero list is exactly as tall as the chart cluster beside it and
+   scrolls inside that, instead of stretching the row to fit every hero. */
+.sideList { position: relative; display: flex; flex-direction: column; margin-top: 26px; min-height: 360px; }
+.sideList .listScroll { position: absolute; inset: 70px 10px 12px 10px; overflow-y: auto; }
+.listRow {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) 64px; align-items: center; gap: 10px;
+  width: 100%; padding: 7px 8px; border: none; background: none; border-radius: var(--radius-inner);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.listRow:hover { background: var(--surface-hover); }
+.listMain { display: flex; flex-direction: column; min-width: 0; }
+.listName { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.listMeta { color: var(--ink-muted); font-size: 12px; }
+.listWin { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.listRow .badge { justify-self: end; }
+
+.mapsCard { margin-top: 26px; }
+.mapGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.mapTile {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-inner);
+  background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.mapTile:hover { background: var(--surface-hover); border-color: var(--baseline); }
+.mapName { font-weight: 600; }
+.mapStats { grid-column: 1 / -1; color: var(--ink-muted); font-size: 12px; }
+.mapStats b { color: var(--ink); }
+.mapTile .winBar { grid-column: 1 / -1; }
+
+/* ---------- heroes & maps tabs ---------- */
+
+.splitLayout { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+/* Table, then rankings, in the left column; the detail panel stays pinned
+   beside them while they scroll. */
+.mainCol { min-width: 0; }
+.mainCol .sectionHead { margin-top: 26px; }
+/* Maps has four rankings: 2x2 instead of three plus an orphan. */
+.mainCol .rankGrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.statTable th.sortable { cursor: pointer; white-space: nowrap; user-select: none; }
+.statTable th.sortable:hover, .statTable th.sorted { color: var(--ink); }
+.showMore { display: block; margin: 10px auto 6px; }
+.detailCard { position: sticky; top: 16px; }
+.detailHead { display: flex; align-items: center; gap: 14px; }
+.detailHead h2 { margin: 0; }
+.detailHead .sub { margin: 2px 0 0; }
+.detailTitle { font-size: 13px; font-weight: 600; margin: 20px 0 8px; }
+/* A chart inside a card is part of it, not a card of its own. */
+.detailCard .chartCard { border: none; box-shadow: none; padding: 0; margin-top: 18px; height: 240px; background: none; }
+.compareTable td, .compareTable th { padding: 6px 8px; }
+.compareTable tbody tr:hover { background: none; }
+/* Better/worse always carries a word, never colour alone. */
+.delta { font-size: 12px; font-weight: 600; }
+.delta.good { color: var(--good); }
+.delta.bad { color: var(--critical); }
+.delta.same { color: var(--ink-muted); font-weight: 500; }
+.miniStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 16px; }
+.miniStats > div { display: flex; flex-direction: column; }
+.miniStats .label { color: var(--ink-muted); font-size: 12px; }
+.miniStats b { font-size: 18px; }
+.miniList { display: flex; flex-direction: column; }
+
+/* Heroes: table and hero panel share a grid row, so they come out the same
+   height; expanded, the panel stops stretching. Rankings go under the table. */
+.heroGrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; align-items: stretch; }
+.heroGrid.expanded .detailCard { align-self: start; }
+.heroGrid .detailCard { position: static; }
+.heroGrid .rankSection { grid-column: 1; min-width: 0; }
+.heroGrid .rankSection .sectionHead { margin-top: 10px; }
+
+/* Rankings: a list per stat, three across on Heroes, 2x2 on Maps. */
+.rankGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rankGrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rankCard { padding: 16px 14px 10px; }
+.rankCard .cardHead { padding: 0 4px; margin-bottom: 8px; }
+.rankList { list-style: none; margin: 0; padding: 0; }
+.rankRow {
+  display: grid; grid-template-columns: 18px auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  width: 100%; padding: 6px; border: none; background: none; border-radius: var(--radius-inner);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.rankRow:hover { background: var(--surface-hover); }
+.rankPos { font-size: 12px; font-weight: 700; color: var(--ink-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.rankRow.top .rankPos { color: var(--accent); }
+/* No portrait (maps): the name takes the icon's column. */
+.rankRow:not(:has(.portrait)) { grid-template-columns: 18px minmax(0, 1fr) auto; }
+.rankMain { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rankName { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rankBar { display: block; height: 5px; border-radius: 3px; background: var(--grid, rgba(127, 127, 127, 0.15)); overflow: hidden; }
+.rankBar i { display: block; height: 100%; border-radius: 3px; }
+.rankVal { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.rankVal b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.rankVal .sub { font-size: 11px; white-space: nowrap; }
+
+.typeCard { margin-bottom: 16px; }
+.typeGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.typeTile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-inner); }
+.typeName { font-weight: 600; }
+.typeWin { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---------- trends ---------- */
+
+.trendScope { margin: 0 0 14px; }
+.trendCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.trendCol ul, .heroTrend ul { margin: 10px 0 0; padding-left: 18px; }
+.trendCol li, .heroTrend li { margin: 6px 0; }
+/* The title says better or worse in words; the top edge repeats it in the
+   status colour for a glance. */
+.trendCol.better, .heroTrend.better { border-top: 3px solid var(--good); }
+.trendCol.worse, .heroTrend.worse { border-top: 3px solid var(--critical); }
+.trendCol.same, .heroTrend.mixed { border-top: 3px solid var(--baseline); }
+.heroTrend li.better::marker { color: var(--good); }
+.heroTrend li.worse::marker { color: var(--critical); }
+.heroTrends { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.heroTrendHead {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 0;
+  background: none; border: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.heroTrendHead > span { display: flex; flex-direction: column; }
+
+/* ---------- match history ---------- */
+
+/* One row per match, read left to right: what and when, your game, your
+   numbers, who was in it. The strip on the left repeats the result in the
+   status colour; the result is also written out beside it. */
+.mhList { display: flex; flex-direction: column; gap: 10px; }
+.mhRow {
+  display: grid; align-items: center; gap: 18px;
+  grid-template-columns: 150px 210px minmax(150px, 1fr) minmax(300px, 1.4fr) 36px;
+  padding: 14px 16px 14px 20px; position: relative; overflow: hidden; cursor: pointer;
+}
+.mhRow::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--baseline); }
+.mhRow.win::before { background: var(--good); }
+.mhRow.loss::before { background: var(--critical); }
+.mhRow:hover { border-color: var(--baseline); }
+.mhRow.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.mhRow.excluded { opacity: 0.6; }
+
+.mhMeta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mhMap { font-weight: 650; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mhAgo { color: var(--ink-muted); font-size: 12px; }
+.mhMeta hr { border: none; border-top: 1px solid var(--grid); width: 60%; margin: 6px 0; }
+.mhResult { font-weight: 650; font-size: 13px; }
+.mhRow.win .mhResult { color: var(--good); }
+.mhRow.loss .mhResult { color: var(--critical); }
+.mhRow.unknown .mhResult { color: var(--ink-muted); }
+
+.mhYou { display: flex; align-items: center; gap: 14px; }
+.mhYou .portrait { box-shadow: 0 0 0 2px var(--border); }
+.mhScore { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mhScore i { color: var(--ink-muted); font-style: normal; font-weight: 500; margin: 0 4px; }
+.mhScore .d { color: var(--critical); }
+.mhRatio { color: var(--ink-muted); font-size: 12px; }
+.mhHero { color: var(--ink-2); font-size: 12px; }
+
+.mhStats { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-2); }
+.mhStats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.mhStats .unit { color: var(--ink-muted); font-size: 11px; }
+
+.mhTeams { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.mhTeam { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mhPlayer { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); min-width: 0; }
+.mhPlayer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mhPlayer.me span { color: var(--ink); font-weight: 650; }
+
+.mhExpand {
+  align-self: stretch; display: grid; place-items: center; border: none; border-radius: var(--radius-inner);
+  background: var(--surface-hover); color: var(--ink-muted); cursor: pointer;
+}
+.mhExpand svg { transition: transform 0.15s ease; }
+.mhRow.open .mhExpand svg { transform: rotate(180deg); }
+.mhRow:hover .mhExpand { color: var(--ink); }
+
+/* Awards and milestones. The words carry the meaning; MVP is filled in the
+   accent, and a medal dot in the tier's metal marks the milestones. The
+   metals are decoration beside the word, never the only signal. */
+.mhTags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: var(--radius-pill);
+  background: var(--highlight); color: var(--ink); font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.tag.mvp { background: var(--accent); color: var(--accent-ink); }
+.tag .medal { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.tag.bronze .medal { background: #c07a3e; }
+.tag.silver .medal { background: #b8c0c9; }
+.tag.gold .medal { background: #e3b21b; }
+.tag.diamond .medal { background: #5fd0f2; }
+.tag.unkillable .medal { background: var(--good); }
+
+/* The full scoreboard opens under its row, joined to it. */
+.mhDetail { margin-top: -11px; }
+.mhDetail .detail { border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+.mhMore { display: block; margin: 16px auto 0; }
+
+@media (max-width: 1100px) {
+  /* Too narrow for three across: the tabs drop to their own centred row. */
+  header { grid-template-columns: minmax(0, 1fr) auto; }
+  header nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; max-width: 100%; }
+  .overviewMain, .splitLayout, .heroGrid { grid-template-columns: 1fr; }
+  .heroGrid .rankSection { grid-column: auto; }
+  .rankGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sideList { min-height: 0; }
+  .sideList .listScroll { position: static; max-height: 420px; }
+  .detailCard { position: static; }
+  .trendCols { grid-template-columns: 1fr; }
+  .mhRow { grid-template-columns: 130px 1fr 36px; }
+  .mhStats, .mhTeams { display: none; }
+}
+
+/* Win rate + record and long map names stay on one line in the tables. */
+.statTable td { white-space: nowrap; }
+.tableCard { overflow-x: auto; }
+
+/* Hero panel: the comparison is always five rows (fillers have no rule
+   under them) and its note one line, so the panel's height never changes. */
+.compareTable tr.filler td { border-bottom-color: transparent; }
+.compareNote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The hero list fills its card: spare height goes to the rows rather than
+   sitting empty under the table. */
+.heroGrid .tableCard { display: flex; flex-direction: column; }
+.heroGrid .tableCard .statTable { flex: 1; }
+.heroGrid .tableCard .statTable thead tr { height: 1px; }
+
+/* ---------- profile ---------- */
+
+.periodBar[hidden], .scopeBar[hidden] { display: none; }
+#profileBody > .sectionHead:first-of-type { margin-top: 30px; }
+.subHead { font-size: 14px; font-weight: 600; margin: 22px 0 10px; }
+
+/* The player card: who, the headline playstyle, most played heroes. */
+.playerCard { display: grid; grid-template-columns: minmax(280px, 1.1fr) minmax(0, 1.4fr) minmax(220px, 0.9fr); gap: 28px; align-items: start; padding: 24px 26px; }
+.pcWho { display: flex; gap: 18px; align-items: center; }
+.pcWho > div { min-width: 0; flex: 1; }
+.pcName { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.pcWho .sub { margin: 4px 0 12px; }
+.roleSplit { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.roleLegend { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0 0; font-size: 12px; color: var(--ink-muted); }
+.roleLegend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.pcKicker { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+.pcHeadline { display: block; font-size: 30px; font-weight: 750; letter-spacing: -0.02em; color: var(--accent); line-height: 1.1; }
+.pcStyle p { margin: 8px 0 0; color: var(--ink-2, var(--ink)); }
+.pcChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.styleChip { padding: 3px 11px; border-radius: var(--radius-pill); background: var(--highlight); font-size: 12px; font-weight: 600; }
+.pcHeroes { display: flex; flex-direction: column; gap: 4px; }
+.pcHero { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border: none; background: none; border-radius: var(--radius-inner); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pcHero:hover { background: var(--surface-hover); }
+.pcHero > span { display: flex; flex-direction: column; }
+
+/* Playstyle and trait cards. */
+.styleGrid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; }
+.styleCard { display: flex; flex-direction: column; gap: 2px; border-top: 3px solid var(--accent); }
+.styleCard.trait { border-top-color: var(--series-3); }
+.styleName { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.styleProfile { font-size: 12px; color: var(--ink-muted); }
+.styleCard p { margin: 8px 0 0; font-size: 13px; }
+.styleCard .styleEvidence { margin-top: auto; padding-top: 10px; color: var(--ink-muted); font-size: 12px; }
+.styleEvidence b { color: var(--ink); }
+.allStyles { margin-top: 16px; padding: 14px 20px; }
+.allStyles summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.styleTable { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 13px; }
+.styleTable th, .styleTable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+.styleTable th { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+.styleTable tr.earned td:first-child { font-weight: 700; color: var(--accent); }
+.styleTable tr.na td { color: var(--ink-muted); }
+.pairBars { width: 30%; }
+.pairBars span { display: block; height: 5px; border-radius: 3px; margin: 2px 0; }
+.pairBars .you { background: var(--accent); }
+.pairBars .them { background: var(--baseline, var(--grid)); }
+
+/* You vs the lobby, one card per role. */
+.benchGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.benchCard.none { opacity: 0.75; }
+.benchTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.benchTable th { font-size: 12px; color: var(--ink-muted); font-weight: 600; text-align: right; padding: 4px 6px; }
+.benchTable td { padding: 7px 6px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.benchTable td:first-child, .benchTable th:first-child { text-align: left; }
+.benchTable td:last-child { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.rankMeter { position: relative; display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; }
+.rankMeter i { position: absolute; inset: 0 auto 0 0; background: var(--ink-muted); border-radius: 3px; }
+.rankMeter.good i { background: var(--good); }
+.rankMeter.bad i { background: var(--critical); }
+/* The lobby's middle, for reference. */
+.rankMeter em { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--ink); opacity: 0.35; }
+.rankPct { min-width: 34px; font-weight: 600; }
+
+/* Trends. */
+.trendTable { margin-bottom: 16px; }
+.tableNote { margin: 10px 4px 2px; font-size: 12px; }
+.miniBar { display: inline-block; vertical-align: middle; width: 54px; height: 5px; border-radius: 3px; background: var(--grid); overflow: hidden; margin-left: 6px; }
+.miniBar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+/* By the numbers. */
+.factGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.factCard .cardSub { margin-bottom: 12px; }
+.bigFacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.bigFacts div { display: flex; flex-direction: column; }
+.bigFacts b { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+.bigFacts span { font-size: 12px; color: var(--ink-muted); }
+.winRows { display: flex; flex-direction: column; gap: 6px; }
+.winRow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 42px 64px; align-items: center; gap: 8px; font-size: 13px; }
+.winRow .miniBar { width: 100%; margin: 0; }
+.winRow b { text-align: right; }
+.winRow .sub { font-size: 11px; text-align: right; }
+.winRow.thin { opacity: 0.5; }
+.compactTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compactTable th { font-size: 12px; color: var(--ink-muted); font-weight: 600; text-align: right; padding: 4px 6px; }
+.compactTable td { padding: 6px; text-align: right; border-bottom: 1px solid var(--grid); }
+.compactTable td:first-child { text-align: left; }
+.recordList { display: flex; flex-direction: column; gap: 2px; }
+.recordRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 6px; border: none; background: none; border-radius: var(--radius-inner); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.recordRow:hover { background: var(--surface-hover); }
+.recordRow > span:nth-child(2) { display: flex; flex-direction: column; }
+.recordRow .sub { font-size: 11px; }
+
+/* Maps and roles. */
+.mapDot { width: 10px; height: 10px; border-radius: 50%; margin: 0 10px; }
+.mapDot.good { background: var(--good); }
+.mapDot.bad { background: var(--critical); }
+.goodText { color: var(--good); }
+.compactTable td.thinCell { opacity: 0.45; }
+.badText { color: var(--critical); }
+.roleRow > span:first-child { display: flex; align-items: center; gap: 8px; }
+.inlineHero { display: inline-flex; padding: 0; border: none; background: none; cursor: pointer; }
+
+/* A match's playstyle tag in Match History. */
+.tag.style { background: none; border: 1px solid var(--accent); color: var(--accent); }
+
+@media (max-width: 1100px) {
+  .playerCard, .benchGrid { grid-template-columns: 1fr; }
+  .styleGrid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .factGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.deltaBox { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.deltaBox b { font-size: 16px; }
+.deltaBox .sub { font-size: 10px; }
+
+/* ---------- map pictures ---------- */
+
+/* Overview tiles: the map as the background, darkened toward the bottom so
+   the white text reads in both themes. */
+.mapTile.hasImg {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 120px; align-content: end;
+  border-color: transparent; color: #fff;
+  background: #120e1c var(--map-img) center / cover no-repeat;
+}
+.mapTile.hasImg::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 8, 16, 0.05) 0%, rgba(10, 8, 16, 0.55) 45%, rgba(10, 8, 16, 0.92) 100%);
+  transition: opacity 0.15s ease;
+}
+.mapTile.hasImg:hover { border-color: var(--accent); background: #120e1c var(--map-img) center / cover no-repeat; }
+.mapTile.hasImg:hover::before { opacity: 0.8; }
+.mapTile.hasImg .mapName { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.mapTile.hasImg .mapStats { color: rgba(255, 255, 255, 0.85); }
+.mapTile.hasImg .mapStats b { color: #fff; }
+.mapTile.hasImg .pill { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.3); color: #fff; backdrop-filter: blur(4px); }
+.mapTile.hasImg .winBar { background: rgba(255, 255, 255, 0.22); }
+
+/* Thumbnails in tables and lists. */
+.mapThumb { flex: none; object-fit: cover; border-radius: 6px; display: block; }
+
+/* The map panel on the Maps tab opens with the picture. */
+.mapBanner {
+  height: 150px; margin: -18px -20px 16px; border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--map-img) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+/* Bigger map tiles: six across instead of seven, taller, and larger
+   name / win rate / games / bar so they read at a glance. */
+.mapGrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.mapTile { padding: 14px 16px; gap: 6px 10px; }
+.mapTile.hasImg { min-height: 160px; }
+.mapTile .mapName { font-size: 16px; }
+.mapTile .mapStats { font-size: 14px; }
+.mapTile .mapStats b { font-size: 20px; font-weight: 750; margin-right: 2px; }
+.mapTile .winBar { height: 7px; border-radius: 4px; margin-top: 6px; }
+.mapTile .pill { font-size: 12px; }
+
+/* Player card, larger: the text fills the card the way the hero list does. */
+.playerCard { align-items: stretch; padding: 28px 30px; gap: 34px; }
+.pcName { font-size: 32px; }
+.pcWho { align-items: flex-start; }
+.pcWho .sub { margin: 4px 0 0; font-size: 14px; }
+.pcRecord { margin: 6px 0 14px; font-size: 15px; }
+.pcRecord b { font-size: 22px; font-weight: 750; margin-right: 4px; }
+.pcRecord .sub { margin-left: 6px; }
+.roleSplit { height: 10px; border-radius: 5px; }
+.roleLegend { font-size: 13px; }
+.pcSignature { margin: 18px 0 0; font-size: 14px; line-height: 1.4; }
+.pcSignature b { color: var(--accent); }
+.pcKicker { font-size: 12px; }
+.pcHeadline { font-size: 40px; }
+.pcStyle .pcBlurb { font-size: 16px; line-height: 1.45; margin-top: 10px; }
+.pcWhy { margin: 12px 0 0; font-size: 14px; color: var(--ink-muted); }
+.pcWhy b { color: var(--ink); }
+.pcEvidence { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.pcEvidence > div {
+  display: flex; flex-direction: column; gap: 1px; padding: 10px 14px; min-width: 190px;
+  border-radius: var(--radius-inner); background: var(--highlight);
+}
+.pcEvidence b { font-size: 20px; font-weight: 750; }
+.pcEvidence .sub { font-size: 12px; }
+.pcBetter { font-size: 12px; font-weight: 600; color: var(--good); }
+.pcChips { align-items: center; margin-top: 16px; }
+.pcChips .sub { font-size: 12px; margin-right: 2px; }
+.styleChip { font-size: 13px; padding: 4px 12px; }
+.pcHero b { font-size: 15px; }
+
+/* Signature stat on one line: the label runs into the text. */
+.pcSignature { margin-top: 14px; }
+.pcSignature .pcKicker { display: inline; margin: 0 6px 0 0; }
+.pcSignature { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- display font ---------- */
+
+/* Big Noodle Titling Oblique (Sentinel Type, freeware), the Overwatch-style
+   face, for headings and big numbers only: it's condensed and all-caps in
+   feel, so body text, tables and small labels stay in the UI font. It has
+   one weight - setting 400 stops the browser faking a bold - and runs
+   narrow, so sizes here are roughly a third larger than the UI font's. */
+@font-face {
+  font-family: 'Big Noodle';
+  src: url('/fonts/big_noodle_titling_oblique.ttf') format('truetype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+:root { --font-display: 'Big Noodle', var(--font-sans); }
+
+.pcName, .pcHeadline, .styleName, .sectionHead h2, .cardTitle, .detailHead h2, .accountName,
+.tile .value, .typeWin, .bigFacts b, .pcRecord b, .mapName, .mhMap, .mhResult, .mhScore,
+.gateCard h1, .trendCol .cardTitle, .rankCard .cardTitle {
+  font-family: var(--font-display); font-weight: 400; letter-spacing: 0.02em;
+}
+.pcName { font-size: 44px; line-height: 1; }
+.pcHeadline { font-size: 58px; line-height: 0.95; }
+.styleName { font-size: 26px; line-height: 1.05; }
+.sectionHead h2 { font-size: 26px; line-height: 1.1; }
+.cardTitle { font-size: 19px; line-height: 1.15; }
+.detailHead h2 { font-size: 30px; line-height: 1.05; }
+.accountName { font-size: 24px; line-height: 1; }
+.tile .value { font-size: 44px; line-height: 1.05; }
+.typeWin { font-size: 36px; }
+.bigFacts b { font-size: 40px; line-height: 1; }
+.pcRecord b { font-size: 30px; }
+.mapTile .mapName { font-size: 22px; line-height: 1.05; }
+.mapTile .mapStats b { font-family: var(--font-display); font-weight: 400; font-size: 26px; letter-spacing: 0.02em; }
+.mhMap { font-size: 20px; }
+.mhResult { font-size: 17px; }
+.mhScore { font-size: 28px; }
+.mhScore i { font-family: var(--font-sans); font-size: 18px; }
+.gateCard h1 { font-size: 40px; }
+
+/* The display font, more widely: navigation, results, names in lists and
+   the numbers that matter. Nothing in it goes below ~17px - it's too
+   condensed to read smaller. */
+nav button, .periodBar .chip, .pickChip .pickLabel,
+.mhHero, .typeName, .detailTitle, .subHead, .listName, .listWin,
+.rankName, .rankVal b, .miniStats b, .heroTrendHead b, .recordRow b, .winRow b,
+.pcHero b, .styleChip, .deltaBox b, .tile .label, .mhTags .tag.mvp {
+  font-family: var(--font-display); font-weight: 400; letter-spacing: 0.03em;
+}
+nav button { font-size: 21px; padding-top: 7px; padding-bottom: 7px; }
+.periodBar .chip, .pickChip .pickLabel { font-size: 19px; }
+.mhResult { font-size: 26px; line-height: 1; }
+.mhHero { font-size: 18px; color: var(--ink); }
+.typeName { font-size: 26px; line-height: 1; }
+.typeWin { font-size: 56px; line-height: 1; margin: 6px 0 4px; }
+.typeTile { padding: 16px 18px; gap: 4px; }
+.typeTile .sub { font-size: 13px; }
+.detailTitle { font-size: 21px; margin: 22px 0 8px; }
+.subHead { font-size: 24px; }
+.listName { font-size: 19px; }
+.listWin { font-size: 20px; }
+.rankName { font-size: 18px; }
+.rankVal b { font-size: 20px; }
+.miniStats b { font-size: 28px; }
+.heroTrendHead b { font-size: 21px; }
+.recordRow b { font-size: 22px; }
+.winRow b { font-size: 19px; }
+.pcHero b { font-size: 21px; }
+.styleChip { font-size: 17px; padding: 3px 13px; }
+.deltaBox b { font-size: 22px; }
+.tile .label { font-size: 18px; color: var(--ink-muted); }
+.mhTags .tag.mvp { font-size: 16px; padding-top: 1px; padding-bottom: 1px; }
+
+/* Map type pills (Payload, Hybrid ...) in the display font, larger. */
+.pill { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; font-size: 16px; padding: 1px 10px; line-height: 1.3; }
+.mapTile .pill { font-size: 16px; }
+/* "Win rate by map type" and the other big card headings. */
+.typeCard > .cardHead .cardTitle { font-size: 28px; }
+
+/* Account switcher, top left: name, match count and the menu. */
+.accountName { font-size: 30px; }
+.accountTitle .sub { font-size: 14px; }
+.accountPicker { gap: 14px; }
+.menuLabel { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.04em; }
+.accountItem b { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: 0.03em; line-height: 1.05; }
+.accountItem .sub { font-size: 13px; }
+.statTable .pill { font-size: 15px; padding: 0 8px; }
+.statTable .pill { font-size: 14px; padding: 0 7px; }
+
+/* Match History: map name in plain ink on the light theme, and deaths in the
+   same ink as the other numbers - red read as "bad" on every row. */
+[data-theme="light"] .mhMap { color: var(--ink); }
+.mhScore .d { color: inherit; }
+.mhMap { font-size: 24px; line-height: 1.05; }
+
+/* Match rows, re-spaced: more room for the map name on the left, the hero
+   portrait a step to the right, the middle column wider so awards fit (and
+   may wrap onto a second line), and the two teams pushed to the right. */
+.mhRow {
+  grid-template-columns: 210px 230px minmax(340px, 1.7fr) minmax(300px, 1fr) 36px;
+  gap: 22px; padding: 18px 18px 18px 24px; min-height: 140px;
+}
+.mhMeta { padding-right: 6px; }
+.mhMap { white-space: normal; overflow: visible; }
+.mhTags { gap: 6px; margin-top: 8px; }
+.mhTeams { justify-self: end; grid-template-columns: repeat(2, minmax(150px, 200px)); gap: 0 20px; }
+@media (max-width: 1100px) { .mhRow { grid-template-columns: 150px 1fr 36px; min-height: 0; } }
+
+/* The map's picture behind the left of each match row, fading out toward
+   the hero portrait. Kept faint so the map name and result stay readable. */
+.mhBg {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 560px; z-index: 0; pointer-events: none;
+  background: var(--map-img) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.85) 35%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.85) 35%, transparent 100%);
+  opacity: 0.42;
+}
+[data-theme="dark"] .mhBg { opacity: 0.5; }
+.mhRow > :not(.mhBg) { position: relative; z-index: 1; }
+.mhRow::before { z-index: 2; }
+.mhMeta .mhMap, .mhMeta .mhResult { text-shadow: 0 0 12px var(--surface), 0 0 4px var(--surface); }
+.mhMeta .mhAgo { color: var(--ink-2); font-weight: 600; text-shadow: 0 0 8px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); }
+/* Stronger at the left edge: full picture for the first ~40%, then the fade. */
+.mhBg {
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+}
+[data-theme="dark"] .mhBg { opacity: 0.85; }
+.mhMeta .mhMap, .mhMeta .mhResult { text-shadow: 0 0 14px var(--surface), 0 0 6px var(--surface), 0 0 3px var(--surface); }
+.mhMeta .mhAgo { text-shadow: 0 0 10px var(--surface), 0 0 5px var(--surface), 0 0 2px var(--surface); }
+
+/* Over the map picture: a thin solid outline (white on the pink theme, black
+   on the purple one) instead of the soft glow. paint-order puts the stroke
+   behind the fill, so the letters keep their shape. Everything after the
+   map column moves a step further right. */
+.mhRow { grid-template-columns: 260px 230px minmax(340px, 1.7fr) minmax(300px, 1fr) 36px; }
+[data-theme="light"] .mhRow { --outline: #ffffff; }
+[data-theme="dark"] .mhRow { --outline: #0a0810; }
+.mhMeta .mhMap, .mhMeta .mhResult, .mhMeta .mhAgo {
+  text-shadow: none; paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--outline);
+}
+.mhMeta .mhAgo { -webkit-text-stroke-width: 3px; font-weight: 600; }
+.mhYou .mhScore, .mhYou .mhHero, .mhYou .mhRatio { paint-order: stroke fill; -webkit-text-stroke: 4px var(--outline); }
+.mhYou .mhRatio { -webkit-text-stroke-width: 3px; }
+.mhYou .portrait { box-shadow: 0 0 0 2px var(--outline); }
+/* No outline or glow on the text over the map picture (tried both). */
+.mhMeta .mhMap, .mhMeta .mhResult, .mhMeta .mhAgo,
+.mhYou .mhScore, .mhYou .mhHero, .mhYou .mhRatio { -webkit-text-stroke: 0; text-shadow: none; }
+.mhYou .portrait { box-shadow: 0 0 0 2px var(--border); }
+
+/* Map picture as a strip behind the map column only, fading out before the
+   hero portrait, with a wash of the card colour over it so the text reads
+   without any outline: strongest behind the text, lighter at the edge. */
+.mhBg {
+  width: 330px; opacity: 1;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%);
+}
+[data-theme="dark"] .mhBg { opacity: 1; }
+.mhBg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--surface) 62%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 55%, transparent) 60%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 100%);
+}
+[data-theme="dark"] .mhBg::after {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--plane) 58%, transparent) 0%,
+    color-mix(in srgb, var(--plane) 50%, transparent) 60%,
+    color-mix(in srgb, var(--plane) 25%, transparent) 100%);
+}
+.mhMeta .mhAgo { color: var(--ink); font-weight: 600; }
+.mhMeta .mhMap { font-size: 30px; line-height: 1; }
+.mhMeta .mhMap { font-size: 34px; }
+.mhBg { width: 370px; }
+
+
+/* Overview: bigger chart titles, and a bigger hero list beside them. */
+.cluster .chartCard .cardTitle { font-size: 27px; }
+.sideList .listName { font-size: 23px; }
+.sideList .listWin { font-size: 23px; }
+.sideList .listMeta { font-size: 13px; }
+.sideList .listRow { padding: 8px; gap: 12px; }
+.cluster .chartCard .cardSub { font-size: 14px; }
+.tile .note { font-size: 14px; }
+
+/* The filter bar (map type, role, unit) spans the full width: each group
+   grows in proportion to its number of buttons, and the buttons share the
+   group's width evenly. Display font, larger. */
+.scopeBar { flex-wrap: nowrap; gap: 14px; }
+.scopeBar .segmented { display: flex; padding: 4px; gap: 4px; }
+#mapTypeSeg { flex: 6 1 0; }
+#roleSeg { flex: 4 1 0; }
+#rateSeg { flex: 3 1 0; }
+.scopeBar .chip {
+  flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em;
+  font-size: 20px; padding: 6px 10px;
+}
+@media (max-width: 1100px) {
+  .scopeBar { flex-wrap: wrap; }
+  .scopeBar .segmented { flex: 1 1 100%; }
+}
+/* Second try: the groups at their natural width with the spare space between
+   them (spread across the row), smaller than the tab bar. */
+.scopeBar { justify-content: space-between; }
+#mapTypeSeg, #roleSeg, #rateSeg { flex: 0 0 auto; }
+.scopeBar .segmented { padding: 3px; gap: 2px; }
+.scopeBar .chip { flex: 0 0 auto; font-size: 17px; padding: 4px 14px; }
+/* Maps and roles together on the left, the unit on its own at the right. */
+.scopeBar { justify-content: flex-start; }
+#rateSeg { margin-left: auto; }
+/* Roles left, map types in the middle, unit right, with the space between. */
+.scopeBar { justify-content: space-between; }
+#roleSeg { order: 0; } #mapTypeSeg { order: 1; } #rateSeg { order: 2; margin-left: 0; }
+/* The bars and segmented controls get the shadow too in the dark theme. */
+[data-theme="dark"] .segmented, [data-theme="dark"] nav { box-shadow: var(--shadow); }
+/* The picture also covers the 1px border, so the dark base colour can't show as a line at the edges. */
+.mapTile.hasImg, .mapTile.hasImg:hover { background-origin: border-box; background-color: transparent; }
+
+/* Map tiles: no hover border (too thin to notice); a drop shadow so they sit
+   on the card instead of being printed on it, a touch deeper on hover. */
+.mapTile.hasImg, .mapTile.hasImg:hover { border-color: transparent; }
+.mapTile.hasImg { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.mapTile.hasImg:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); transform: translateY(-1px); }
+/* No border at all on picture tiles: the fade layer and the picture now share
+   exactly the same box, so there's no 1px rim of unfaded picture at the edge.
+   No hover lift either (sub-pixel movement made the rounded edges shimmer);
+   the deeper shadow alone marks hover. */
+.mapTile.hasImg, .mapTile.hasImg:hover { border: 0; padding: 15px 17px; transform: none; background-origin: padding-box; }
+/* The darkening gradient and the picture as ONE background, so they are
+   clipped by exactly the same rounded corner - as a separate layer on top,
+   its corner smoothing let bright picture pixels peek out at the corners. */
+.mapTile.hasImg {
+  --fade: linear-gradient(180deg, rgba(10, 8, 16, 0.05) 0%, rgba(10, 8, 16, 0.55) 45%, rgba(10, 8, 16, 0.92) 100%);
+  background: var(--fade), var(--map-img);
+  background-size: cover, cover; background-position: center, center; background-repeat: no-repeat;
+  background-color: transparent;
+}
+.mapTile.hasImg:hover {
+  --fade: linear-gradient(180deg, rgba(10, 8, 16, 0.02) 0%, rgba(10, 8, 16, 0.45) 45%, rgba(10, 8, 16, 0.85) 100%);
+  background: var(--fade), var(--map-img);
+  background-size: cover, cover; background-position: center, center; background-repeat: no-repeat;
+}
+.mapTile.hasImg::before { display: none; }
+/* A faint dark ring just inside the edge, drawn over the picture: it follows
+   the rounded corner exactly, so a bright picture edge (Eichenwalde's sky)
+   no longer leaves a light fringe where the corner is smoothed. */
+.mapTile.hasImg { box-shadow: inset 0 0 0 1.5px rgba(10, 8, 16, 0.45), 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45); }
+.mapTile.hasImg:hover { box-shadow: inset 0 0 0 1.5px rgba(10, 8, 16, 0.45), 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); }
+/* Edge, third try: fade the picture's outermost pixels into the colour of the
+   card the tile sits on (a solid 1px ring plus a short soft fade inside it).
+   The smoothed corner pixels then sit between "card" and "almost card"
+   instead of between bright sky and dark card, so there's no light rim. */
+.mapTile.hasImg {
+  box-shadow: inset 0 0 0 1px var(--surface), inset 0 0 6px 1px color-mix(in srgb, var(--surface) 70%, transparent),
+              0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+}
+.mapTile.hasImg:hover {
+  box-shadow: inset 0 0 0 1px var(--surface), inset 0 0 6px 1px color-mix(in srgb, var(--surface) 70%, transparent),
+              0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55);
+}
+/* Edge, fourth try: the picture (and its darkening) is painted on its own
+   layer and cut with clip-path - an exact rounded clip that also trims the
+   ~1px a background can bleed past border-radius at fractional zoom /
+   display scaling. The tile itself paints only the drop shadow. */
+.mapTile.hasImg, .mapTile.hasImg:hover {
+  background: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+}
+.mapTile.hasImg:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); }
+.mapTile.hasImg::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--fade), var(--map-img);
+  background-size: cover, cover; background-position: center, center; background-repeat: no-repeat;
+  clip-path: inset(0.5px round var(--radius-inner));
+}
+/* Edge, fifth try: on top of the exact clip, darken the very top of every
+   picture (bright skies run right up to the rounded corners) and feather the
+   picture layer's own edge into the card colour, so no bright pixel ever
+   meets the rounded edge. */
+.mapTile.hasImg::after {
+  background: linear-gradient(180deg, rgba(10, 8, 16, 0.35) 0%, rgba(10, 8, 16, 0) 22%), var(--fade), var(--map-img);
+  background-size: cover, cover, cover; background-position: center, center, center; background-repeat: no-repeat;
+  box-shadow: inset 0 0 5px 1px color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.mapTile.hasImg::after { box-shadow: none; }
+
+/* A deliberate thin ring on the map tiles, straddling the edge (inside on the
+   picture layer, outside on the tile) so the corner smoothing happens under
+   the ring instead of between a bright picture and the dark card. */
+[data-theme="dark"] .mapTile.hasImg { --tile-ring: rgba(184, 182, 246, 0.45); }
+[data-theme="light"] .mapTile.hasImg { --tile-ring: rgba(255, 255, 255, 0.7); }
+.mapTile.hasImg::after { box-shadow: inset 0 0 0 1.5px var(--tile-ring); }
+.mapTile.hasImg { box-shadow: 0 0 0 1px var(--tile-ring), 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45); }
+.mapTile.hasImg:hover { --tile-ring: rgba(184, 182, 246, 0.8); box-shadow: 0 0 0 1px var(--tile-ring), 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); }
+[data-theme="light"] .mapTile.hasImg:hover { --tile-ring: rgba(255, 255, 255, 0.95); }
+
+/* Ring removed (didn't look good); smaller corners on the picture tiles
+   instead - a shorter curve leaves far fewer smoothed pixels to show. */
+.mapTile.hasImg, .mapTile.hasImg:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45); border-radius: 6px; }
+.mapTile.hasImg:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); }
+.mapTile.hasImg::after { box-shadow: none; clip-path: inset(0.5px round 6px); }

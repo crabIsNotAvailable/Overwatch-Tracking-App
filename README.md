@@ -131,43 +131,43 @@ Leave that window open while you play. It prints `Overwatch match tracker runnin
 
 Two themes, switched with the round sun/moon button at the top right: **light** after My Melody (soft baby-pink page, near-white cards, a rose accent) and **dark** after Kuromi (black page, violet cards, her pink skull as the accent). It follows your system setting until you pick one, then remembers the choice. Every colour lives in `dashboard/src/tokens.css`, and the charts read theirs from the same place through `src/chartTheme.js`, so the two can't drift apart. All text meets WCAG AA contrast in both, and the three chart series stay distinguishable for colour-blind readers. Each stat keeps its colour everywhere: elims and damage in the first series colour, assists and healing in the second, deaths in the third.
 
-**Overview** — one tracked player at a time. Matches, win rate, elims+assists per death, and damage, healing and deaths in whichever unit you pick; four charts of your form over time; and per-hero and per-map breakdowns with win rates.
+It is about **one account at a time**, picked with the round button at the top left (CrabisBad, Lisse or Bennern; drop a picture at `dashboard/public/avatars/<name>.png` and it replaces the initial). Two bars apply to **every tab**:
 
-Pick a hero from the row of portraits under the player chips (or click a row in the *By hero* table) and everything above narrows to that hero — tiles, all four charts, and the per-map table. Click it again, or **All heroes**, to go back.
+- **Top:** map type (Control, Payload, Hybrid, Push, Flashpoint), role (Tank, DPS, Support), and the unit stats are shown in.
+- **Bottom:** Week, **Month** (the default), Year or All time — rolling windows ending today, so the last 7, 30 or 365 days. Charts plot each game over a week or a month, weekly averages over a year, and monthly averages over all time.
+
+Everything you pick is remembered in the browser.
+
+**Overview** — the headline tiles; a 2×2 cluster of charts (eliminations/assists/deaths, damage, healing, deaths) with dashed **trend lines** you can switch off; the account's heroes down the right with win rates; and their maps underneath. The arrow on the hero or map card opens that tab; clicking a hero or a map opens it with that one picked. Clicking a point in a chart opens that match.
+
+**Heroes** — every hero played in the period, sortable by any column (click a header; again to flip; deaths sort fewest-first). Top 8, then *Show all*. The picked hero gets a panel with its form over time and **you vs everyone else who played that hero in your matches** — mostly strangers from the same lobbies, so it reads as "for this hero, at this level, am I above or below the others". Below: rankings of your heroes with 3+ games for most damage, eliminations, assists, healing, fewest deaths and best win rate.
+
+**Maps** — win rate by map type, every map sortable the same way, a panel for the picked map (heroes you played there, your latest games on it), and your best maps per stat. Map types come from the mode text in your own screenshots' map banners; Grimsvotn's was checked by eye (Payload).
+
+**Match History** — one row per match: map, type, how long ago, result, length; your hero and your elims / assists / deaths; your damage, healing and mitigation with per-10 rates; both teams. The chevron opens the full scoreboard under the row — every field editable — with the screenshot beneath when running locally. 30 rows at a time.
+
+Each row carries **awards**. Against the lobby: **MVP**, most damage, healing, eliminations, assists, mitigation, fewest deaths (only for an outright leader). Personal milestones: **Unkillable** (under one death per five minutes) and Bronze / Silver / Gold / Diamond **damage** and **healing** at 8,000 / 10,000 / 13,000 / 15,000 per 10 minutes. MVP has to be fair across roles, which took two goes: measuring each stat against the best in the lobby gave tanks 41% of MVPs for 20% of players (a team has one tank, so mitigation is barely contested). Now every stat is judged against what's normal *for that role* across the whole log, each role weighs the stats that are its job, and a game is ranked by its percentile among all games in that role. Over 583 matches that gives tanks 21%, DPS 45% and supports 35% of MVPs, against 20 / 40 / 40% of players.
+
+Match History rows also show the map's picture faded in behind the left side, and the game's **playstyle** tag (below).
+
+**Profile** — what kind of player the account is, read off *all* its games: it ignores the period bar and the map/role/unit filters, and always works per 10 minutes.
+
+- **Player card:** headline playstyle with the numbers behind it, a signature stat, role split and most-played heroes.
+- **Playstyles:** every game's stats are ranked against every game played *in the same role* in your lobbies, which are mostly strangers. A game earns a playstyle when it fits a profile: Assassin (high elims, low deaths), Teamfighter, Berserker, Demolisher, Glass Cannon, Medic, Combat Medic, Juggernaut (mitigation), Guardian, Bulletproof (very low deaths) or Survivor. An account "has" a playstyle when it earns it clearly more often than other players in the same roles, ranked by how many extra games that is. Logic in `dashboard/src/playstyle.js`.
+- **Traits** over many games: Coin Flip / Steady (wins vs losses gap compared with the lobby's), Flex / role Main, One-Trick / Swiss Army Knife, Grinder, Closer / Stomper, Momentum Player / Comeback Kid, Night Owl / Early Bird.
+- **You vs the lobby:** your average per role next to the lobby's, and what share of games you beat.
+- **Trends:** a month-by-month (or week-by-week) table, plus plain sentences on what's getting better, worse or holding steady over the last 30 days against the 30 before. A change only counts if it is at least 8% (5 points for win rate) *and* bigger than the game-to-game noise.
+- **Maps and roles, By the numbers:** win rate per mode and role, best and worst maps and heroes (weighted for games played, so a hot streak on a rarely picked hero doesn't top the list), streaks, sessions, time of day, day of week, match length, wins vs losses, playing with the other tracked accounts, and single-game records.
+
+The period bar at the bottom can also pick a specific week, month or year (the ^ on the active button). Map pictures (`dashboard/public/maps/`) are from owherostats.com; headings use the Big Noodle Titling Oblique font (`dashboard/public/fonts/`, freeware by Sentinel Type).
+
+**Everyone seen** — in the account menu. Every player in the filtered matches with a box to fix a misread name everywhere; most strangers' names come through garbled, so it's a tool rather than a tab.
 
 #### Per 10 minutes, per match, or per life
 
-A per-match total says less than it looks like it does. The log's matches run from 2:57 to 19:51, so a 19-minute Eichenwalde grind and a 5-minute Lijiang hold produce very different totals from identical play, and averaging them together mostly measures how long your games happened to be. **Per 10 minutes is therefore the default.** The **Show stats** chips switch every table, tile and chart between three units:
+A per-match total says less than it looks like it does: matches run from 2:57 to 19:51, so averaging totals mostly measures how long your games happened to be. **Per 10 minutes is therefore the default.** *Per life* divides by deaths + 1 — you play one more life than you lose — and answers how much you get done before dying; a game spent trading yourself away shows a healthy per-10 and a poor per-life. Deaths stay a per-match count in that mode (deaths per life would be ≈1 for everybody), and headers always show the unit. Untimed matches are left out of per-10 figures rather than counted as zero.
 
-| Unit | What it answers | CrabisBad's damage |
-|---|---|---|
-| **Per 10 min** (default) | Output at a fixed rate of play | 8,622 |
-| Per match | The raw scoreboard average | 7,905 |
-| Per life | How much you get done before dying | 1,689 |
-
-Per life divides by *deaths + 1*, since you play one more life than you lose. It answers a different question from the other two, and the two disagree in a useful way: a game spent trading yourself away shows a healthy per-10 and a poor per-life. Deaths itself stays a per-match count in that mode — dividing deaths by lives would print ≈1.0 for everybody — and the column header says `/ match` so the unit is never ambiguous.
-
-The choice is remembered in the browser. Untimed matches are dropped from per-10 figures rather than counted as zero, which is why a hero can show *3 games* next to a dash; they still count towards the match total.
-
-#### The two support charts
-
-Alongside elims/assists/deaths and damage, the front page carries **healing** and **deaths** as charts of their own, laid out two across rather than four in a row — four on one row left each chart too narrow to read a 219-point line in — and tall enough not to be a letterbox at that width. They stack to a single column under 900px. Deaths gets one because on the combined chart a 7-death line sits squashed under a 25-elim line and you cannot read its shape.
-
-Healing needs a filter, because a damage hero's healing is zero and plotting those games flattens every real point into the floor. Rows below **2,000 healing per 10 minutes** are excluded, which is a clean split in practice: across the tracked players it keeps 223 of 226 support games and drops 5 of their 6 tank games. Per player it sorts the heroes correctly with no tuning — Illari, Juno, Ana, Moira, Kiriko and Mizuki kept; Cassidy, Freja, Ashe, Pharah, Reaper, Bastion, Winston and Sigma dropped. The test is always applied in per-10 terms even when you are displaying per-match or per-life numbers, because it is identifying support games, not formatting a figure. The chart and the healing tile both disappear for a player with no support games rather than leading with a confident "12 healing per 10 minutes".
-
-**Clicking a point in any chart opens that match.** Spotting an outlier and then having to hunt for it by date was the tedious part; now the point is the link. It switches to the Matches tab, resets the hero and map filters to whatever guarantees the match is visible, selects it and scrolls it into view. The cursor turns to a pointer over a point, since nothing else on the page is clickable without being marked as such.
-
-**Matches** — every capture, and the full ten-player scoreboard as it was read, with the source screenshot underneath so any figure can be checked against the image it came from. Every field is editable; click the screenshot to open it full size.
-
-Filter the history with the same chips as the Overview: a button per tracked player, then a row of hero portraits **scoped to whoever is selected**, so you see their pool rather than every hero in the data. Map stays a dropdown, since there are a lot of them. Player and hero combine on the same row — picking Lisse and Juno means "matches where Lisse played Juno", not "matches containing both somewhere".
-
-Each row in the list shows the match **length** above the win/loss badge, and that player's **hero and their elims/assists/deaths** for the match, so the history is scannable without opening anything. It starts on you and follows the chips: click Lisse and every row switches to her hero and line.
-
-The list and the detail pane scroll **independently** and together fill the window, so paging through matches never drags the screenshot around, and reaching the screenshot never moves the list.
-
-Editing a field no longer rebuilds the page. Corrections used to trigger a full re-render — both charts and all three tabs, which meant the row under your cursor was destroyed and recreated on every change. Now an edit updates only what it changed, and the tabs you aren't looking at refresh when you next open them. The corrected dataset is also built once per change rather than the seven times per render it was costing before (~2,200 player objects each time).
-
-**Everyone seen** — every player the tracker has come across, with a box to correct their name. It carries its own copy of the **Show stats** chips, so the unit can be changed from whichever tab you are reading.
+**Healing** figures come from support games only — rows under 2,000 healing per 10 minutes are a damage hero's or tank's, and averaging their zeros in would mean nothing. Over the tracked players that split keeps 223 of 226 support games and drops 5 of 6 tank games. The test is always in per-10 terms, whatever the display unit.
 
 ### Correcting misreads, and why it's worth doing once
 
@@ -334,7 +334,7 @@ The PNGs in `assets/heroes/` are a separate thing and stay put — those are the
 - `data/matches.json`, `data/roster.json` — your data. `data/scan-index.json` remembers which screenshots held no scoreboard.
 - `screenshots/` — a copy of every screenshot processed, kept so misreads can be checked later.
 - `OW-2d-portraits/` — source hero art; `dashboard/public/portraits/` holds the subset actually used.
-- `dashboard/` — the Vite app. `src/` is the code: `db.js` signs in, loads the matches from the database and saves edits; `tokens.css` and `chartTheme.js` hold the two themes. `public/` holds the hero portraits the capture scripts generate (`portraits.js`, `portraits/`).
+- `dashboard/` — the Vite app. In `src/`: `db.js` signs in, loads the matches and saves edits; `state.js` holds the filters, map types and stat units; `data.js` the match cache and editing; `charts.js` the line and ranking charts with trend lines; `awards.js` MVP and the milestone tags; `views/` one file per tab; `app.js` the header, bars and tab switching; `tokens.css` and `chartTheme.js` the two themes. `public/` holds the hero portraits the capture scripts generate (`portraits.js`, `portraits/`), and account pictures in `avatars/`.
 - `capture/firebase/sync.mjs` — moves matches between `data/matches.json` and the database (its own small npm project; `npm install` there once).
 - `firestore.rules` — who can read and edit, to paste into the Firebase console.
 - `secrets/` — the service-account key for uploads. Gitignored; never commit it.

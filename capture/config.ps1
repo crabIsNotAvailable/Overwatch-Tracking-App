@@ -124,7 +124,7 @@ $HeroRoles = [ordered]@{
     )
     DPS = @(
         "Anran", "Ashe", "Bastion", "Cassidy", "Echo", "Emre", "Freja", "Genji",
-        "Hanzo", "Junkrat", "Mei", "Pharah", "Reaper", "Shion", "Sierra",
+        "Hanzo", "Hudson", "Junkrat", "Mei", "Pharah", "Reaper", "Shion", "Sierra",
         "Sojourn", "Soldier: 76", "Sombra", "Symmetra", "Torbjörn", "Tracer",
         "Vendetta", "Venture", "Widowmaker"
     )
