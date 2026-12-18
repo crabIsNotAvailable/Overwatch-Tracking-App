@@ -21,6 +21,17 @@ param([switch]$NoCatchUp)
 . "$PSScriptRoot\config.ps1"
 . "$PSScriptRoot\MatchLog.ps1"
 
+# The tray icon (bottom right): shows it's running, the last match on hover,
+# a notification per saved match, and show/hide window / stop in its menu.
+# Any failure here just means no icon - the tracker itself carries on.
+$TrayOn = $false
+try {
+    . "$PSScriptRoot\Tray.ps1"
+    [TrackerTray]::Start((Join-Path $RootDir 'assets\app\tracker.ico'), 'Overwatch Tracker - starting...', $DashboardUrl)
+    $TrayOn = $true
+}
+catch { Write-Host "[i] No tray icon this time: $($_.Exception.Message)" -ForegroundColor DarkGray }
+
 function Wait-FileReady {
     # Overwatch may still be writing the file when the watcher sees it appear;
     # poll until it can be opened exclusively, meaning the write is finished.
@@ -92,7 +103,9 @@ Write-Host " (while the victory/defeat banner is still fading in) to capture." -
 Write-Host " Close this window to stop." -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
+if ($TrayOn) { [TrackerTray]::SetStatus('Overwatch Tracker - running, waiting for a screenshot') }
 
+try {
 while ($true) {
     $change = $watcher.WaitForChanged([System.IO.WatcherChangeTypes]::Created, [System.Threading.Timeout]::Infinite)
     if ($change.TimedOut) { continue }
@@ -138,6 +151,24 @@ while ($true) {
         if ($unread.Count) {
             Write-Host "     $($unread.Count) row(s) had a stat that couldn't be read - flagged in the dashboard." -ForegroundColor DarkYellow
         }
+
+        if ($TrayOn) {
+            $mapName = ($match.Map -split '\|')[-1].Trim()
+            $result = switch ($match.Outcome) { 'AllyWin' { 'Victory' } 'EnemyWin' { 'Defeat' } default { 'result unknown' } }
+            $lines = @($match.Players | Where-Object { $_.Name -in $TrackedPlayers } |
+                ForEach-Object { "$($_.Name) on $($_.Hero): $($_.Elims)/$($_.Assists)/$($_.Deaths)" })
+            [TrackerTray]::SetStatus("Overwatch Tracker - last: $mapName, $result")
+            [TrackerTray]::Notify("Match saved: $mapName - $result", ($lines -join "`n"))
+        }
     }
-    catch { Write-Host "[!] Failed to process $($change.Name): $_" -ForegroundColor Red }
+    catch {
+        Write-Host "[!] Failed to process $($change.Name): $_" -ForegroundColor Red
+        if ($TrayOn) { [TrackerTray]::Notify('Overwatch Tracker', "Couldn't read $($change.Name) - see the tracker window.") }
+    }
+}
+}
+finally {
+    # Stopping for any reason: bring a hidden window back (it may hold the
+    # error) and take the icon down.
+    if ($TrayOn) { [TrackerTray]::ShowConsole(); [TrackerTray]::Remove() }
 }

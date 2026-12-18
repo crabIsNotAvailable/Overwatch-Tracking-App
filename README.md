@@ -113,7 +113,7 @@ If the dashboard ever shows one of the three under a garbled name, add that spel
 powershell -ExecutionPolicy Bypass -File "capture\Track-Match.ps1"
 ```
 
-Leave that window open while you play. It prints `Overwatch match tracker running.` when ready.
+Leave that window open while you play. It prints `Overwatch match tracker running.` when ready, and puts the tracker's icon in the notification area (bottom right): hover it for the last match, get a notification when a match is saved, and right-click to hide/show the window, open the dashboard (set `$DashboardUrl` in `capture/config.ps1`) or stop the tracker. Idle cost is a couple of MB and no CPU.
 
 **4. Capture a match.** With the post-match scoreboard on screen, press your screenshot key. Within a couple of seconds you'll see the map, the outcome and your own line printed back:
 

@@ -19,6 +19,9 @@ $DashboardDir     = Join-Path $RootDir "dashboard"
 # The dashboard is a Vite project now; files the capture scripts generate go in
 # its public folder, which Vite serves and copies into the build untouched.
 $DashboardPublicDir = Join-Path $DashboardDir "public"
+# The hosted dashboard, for the tray icon's "Open dashboard" item. Leave empty
+# to hide that item. e.g. 'https://overwatch-tracking-app.vercel.app'
+$DashboardUrl     = ''
 # No longer written - the dashboard reads the database (capture\firebase\sync.mjs).
 # Kept only because the scripts still pass it to Export-DashboardData.
 $DataJsPath       = Join-Path $DashboardPublicDir "data.js"
