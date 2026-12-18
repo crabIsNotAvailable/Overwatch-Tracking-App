@@ -164,18 +164,68 @@ function Export-DashboardData {
     [PSCustomObject]@{ TrackedPlayers = @($TrackedPlayers); OwnerPlayer = $OwnerPlayer } |
         ConvertTo-Json | Set-Content -Path $meta -Encoding UTF8
 
-    $pending = @()
-    if (Test-Path $script:SyncPending) { $pending = @(Get-Content $script:SyncPending -Raw | ConvertFrom-Json) }
-    $arguments = if ($Ids) { @('push') + @(@($Ids) + $pending | Select-Object -Unique) } else { @('push', '--all') }
+    $pending = @(Read-SyncPending)
+    $waiting = if ($Ids) { [string[]]@(@($Ids) + $pending | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique) } else { $null }
+    $arguments = if ($Ids) { @('push') + $waiting } else { @('push', '--all') }
 
     if (Invoke-Sync -Arguments $arguments) {
         if (Test-Path $script:SyncPending) { Remove-Item $script:SyncPending }
     }
     else {
-        $waiting = if ($Ids) { @(@($Ids) + $pending | Select-Object -Unique) } else { @($Matches | ForEach-Object { $_.Id }) }
-        ConvertTo-Json -InputObject @($waiting) | Set-Content -Path $script:SyncPending -Encoding UTF8
+        if (-not $Ids) { $waiting = [string[]]@($Matches | ForEach-Object { "$($_.Id)" }) }
+        Write-SyncPending -Ids $waiting
         Write-Warning "Couldn't reach the database; $($waiting.Count) match(es) will be sent with the next upload."
     }
+}
+
+function Read-SyncPending {
+    <#
+      .SYNOPSIS
+      The ids of matches waiting to be uploaded, as a flat list of strings.
+
+      .DESCRIPTION
+      PowerShell 5.1's ConvertFrom-Json hands a JSON array back as ONE object,
+      so @(... | ConvertFrom-Json) is an array holding an array - and writing
+      that back nested each failed retry inside the last, as {value, Count}
+      wrappers. This walks whatever is in the file, wrappers and all, and
+      returns the plain ids, trimmed and de-duplicated.
+    #>
+    # Plain returns: callers wrap the result in @() themselves.
+    if (-not (Test-Path $script:SyncPending)) { return }
+    $parsed = Get-Content $script:SyncPending -Raw | ConvertFrom-Json
+    $ids = New-Object System.Collections.Generic.List[string]
+    $walk = {
+        param($node)
+        if ($null -eq $node) { return }
+        if ($node -is [string]) { $t = $node.Trim(); if ($t) { $ids.Add($t) } }
+        elseif ($node -is [System.Collections.IEnumerable]) { foreach ($item in $node) { & $walk $item } }
+        elseif ($node.PSObject.Properties['value']) { & $walk $node.value }
+    }
+    & $walk $parsed
+    return [string[]]@($ids | Select-Object -Unique)
+}
+
+function Write-SyncPending {
+    param([string[]]$Ids)
+    # -InputObject with a typed string array: always a flat JSON list, even
+    # for a single id.
+    ConvertTo-Json -InputObject ([string[]]@($Ids)) | Set-Content -Path $script:SyncPending -Encoding UTF8
+}
+
+function Invoke-PendingSync {
+    <#
+      .SYNOPSIS
+      Retries the matches waiting in data\sync-pending.json, if any. Returns
+      how many were sent (0 when there was nothing to send or it failed again).
+    #>
+    $pending = @(Read-SyncPending)
+    if (-not $pending.Count) { return 0 }
+    if (Invoke-Sync -Arguments (@('push') + $pending)) {
+        Remove-Item $script:SyncPending -ErrorAction SilentlyContinue
+        return $pending.Count
+    }
+    Write-SyncPending -Ids $pending   # rewritten flat, repairing an old nested file
+    return 0
 }
 
 function Invoke-ProcessScreenshot {

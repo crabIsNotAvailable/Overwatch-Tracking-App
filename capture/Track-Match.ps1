@@ -53,6 +53,12 @@ function Wait-FileReady {
 # never undoes your edits.
 Sync-FromDatabase -MatchesPath $MatchesJsonPath -RosterPath $RosterJsonPath -TrackedPlayers $TrackedPlayers -TrackedAliases $TrackedPlayerAliases
 
+# Matches that couldn't be uploaded last time (offline, or the database's
+# daily quota ran out) go up now; if they still can't, the idle check in the
+# main loop keeps trying every 15 minutes.
+$sent = Invoke-PendingSync
+if ($sent) { Write-Host "Uploaded $sent match(es) that were waiting from before." -ForegroundColor Green }
+
 Write-Host "Loading hero reference library from $HeroAssetsPath ..."
 $HeroLibrary = Initialize-HeroLibrary -HeroAssetsPath $HeroAssetsPath -HeroRoles $HeroRoles -HeroSamplesPath $HeroSamplesPath
 Write-Host "Loaded $($HeroLibrary.Count) hero portraits."
@@ -89,6 +95,7 @@ if (-not $NoCatchUp) {
     else { Write-Host "Nothing missed - the log is up to date." -ForegroundColor DarkGray }
 }
 
+$SyncPendingPath = Join-Path $DataDir 'sync-pending.json'
 $watcher = New-Object System.IO.FileSystemWatcher
 $watcher.Path = $OverwatchScreenshotsDir
 $watcher.Filter = "*.*"
@@ -107,8 +114,20 @@ if ($TrayOn) { [TrackerTray]::SetStatus('Overwatch Tracker - running, waiting fo
 
 try {
 while ($true) {
-    $change = $watcher.WaitForChanged([System.IO.WatcherChangeTypes]::Created, [System.Threading.Timeout]::Infinite)
-    if ($change.TimedOut) { continue }
+    # Wakes when a screenshot appears, or every 15 minutes to retry uploads
+    # that failed (it's asleep in between; with nothing waiting, a wake-up
+    # does nothing at all).
+    $change = $watcher.WaitForChanged([System.IO.WatcherChangeTypes]::Created, 15 * 60 * 1000)
+    if ($change.TimedOut) {
+        if (Test-Path $SyncPendingPath) {
+            $sent = Invoke-PendingSync
+            if ($sent) {
+                Write-Host "Uploaded $sent match(es) that were waiting." -ForegroundColor Green
+                if ($TrayOn) { [TrackerTray]::Notify('Overwatch Tracker', "Uploaded $sent match(es) that were waiting for the database.") }
+            }
+        }
+        continue
+    }
 
     $extension = [System.IO.Path]::GetExtension($change.Name).ToLowerInvariant()
     if ($extension -notin @(".jpg", ".jpeg", ".png")) { continue }
