@@ -106,7 +106,10 @@ const mapSlug = name => (name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').to
 // The picture's URL for a map name ("King's Row"), or null.
 export function mapImage(name) {
   const slug = mapSlug(name);
-  return MAP_SLUGS.has(slug) ? `maps/${slug}.webp` : null;
+  // A full URL, not "maps/x.webp": these go into CSS variables, and a relative
+  // url() there resolves against the stylesheet - /assets/ in a build - not
+  // the page, so on the hosted site the pictures 404'd while dev was fine.
+  return MAP_SLUGS.has(slug) ? new URL(`maps/${slug}.webp`, document.baseURI).href : null;
 }
 
 // A small rounded thumbnail, or nothing when there's no picture.
