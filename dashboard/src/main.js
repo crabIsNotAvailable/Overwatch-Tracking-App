@@ -8,7 +8,7 @@ import './tokens.css';
 import './style.css';
 import './layout.css';
 import { initTheme } from './theme.js';
-import { watchSignIn, signIn, signOutUser, loadIntoGlobals } from './db.js';
+import { watchSignIn, signIn, signOutUser, loadIntoGlobals, loadInfo } from './db.js';
 
 initTheme();
 
@@ -54,7 +54,9 @@ watchSignIn(async user => {
     signInBtn.hidden = false;
     showGate(e.code === 'permission-denied'
       ? `${user.email} doesn't have access to these stats.`
-      : `Couldn't load the matches: ${e.message}`);
+      : e.code === 'resource-exhausted'
+        ? 'The database has used up its free daily allowance and this browser has no saved copy yet. It resets at 09:00 Norwegian time (midnight Pacific).'
+        : `Couldn't load the matches: ${e.message}`);
     return;
   }
   const { start } = await import('./app.js');
@@ -62,4 +64,12 @@ watchSignIn(async user => {
   gate.hidden = true;
   document.body.classList.remove('gated');
   start();
+  // Showing the copy saved in this browser because the database couldn't be
+  // reached: say so, in the header's status spot, for as long as the page is open.
+  if (loadInfo.stale) {
+    const el = document.getElementById('saveStatus');
+    el.textContent = 'Saved copy - database unavailable, edits are off';
+    el.className = 'saveStatus error';
+    el.title = `The database couldn't be reached (${loadInfo.error}). Showing the matches saved in this browser.`;
+  }
 });

@@ -25,3 +25,6 @@ data/sync-pending.json
 
 # Dependencies, wherever an npm project lives (dashboard/, capture/firebase/).
 node_modules/
+
+# The last database pull, for incremental pulls (capture/firebase/sync.mjs).
+data/sync-state.json

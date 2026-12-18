@@ -1,7 +1,8 @@
 // sync.mjs - moves matches between the local log (data/matches.json) and the
 // Firestore database the dashboard reads and edits.
 //
-//   node capture/firebase/sync.mjs pull            database -> data/matches.json
+//   node capture/firebase/sync.mjs pull            database -> data/matches.json (only what changed)
+//   node capture/firebase/sync.mjs pull --full     the same, reading every match
 //   node capture/firebase/sync.mjs push <id> ...   these matches -> database
 //   node capture/firebase/sync.mjs push --all      every match -> database
 //
@@ -28,7 +29,7 @@ import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const paths = {
@@ -36,6 +37,7 @@ const paths = {
   log: join(root, 'data', 'matches.json'),
   roster: join(root, 'data', 'roster.json'),
   meta: join(root, 'data', 'dashboard-meta.json'),
+  state: join(root, 'data', 'sync-state.json'),   // when the last pull was up to
 };
 
 initializeApp({ credential: cert(JSON.parse(readFileSync(paths.key, 'utf8'))) });
@@ -95,19 +97,57 @@ function mergeForPush(local, remote) {
 // has, and matches only the local log has - captured while offline, or before
 // the first push - are kept, to go up with the next push. A plain replace
 // would have emptied the log on the very first run, against an empty database.
-async function pull() {
-  const snap = await matchesRef.get();
-  const remote = new Map(snap.docs.map(d => [d.id, plain(d.data())]));
+//
+// Incremental: the free plan allows 50,000 document reads a day and a full
+// pull reads every match (~600), so after the first pull only matches whose
+// updatedAt is newer than the last one seen are fetched - usually none, which
+// costs a single read. Every write (here and from the dashboard) sets
+// updatedAt, and nothing deletes matches, so that's all that can have
+// changed. A full pull still happens once a week, or with `pull --full`.
+const FULL_EVERY_MS = 7 * 86400000;
+const OVERLAP_MS = 5 * 60000;   // re-read a few minutes back, against clock edge cases
+
+function readState() { try { return readJson(paths.state); } catch { return {}; } }
+
+async function pull(forceFull = false) {
+  const state = readState();
   const local = readLog();
-  const localOnly = local.filter(m => !remote.has(m.Id));
-  const matches = [...remote.values(), ...localOnly].sort((a, b) => new Date(a.Timestamp) - new Date(b.Timestamp));
+  const incremental = !forceFull && state.since && state.fullAt && Date.now() - state.fullAt < FULL_EVERY_MS && local.length;
+  const snap = incremental
+    ? await matchesRef.where('updatedAt', '>', Timestamp.fromMillis(state.since - OVERLAP_MS)).get()
+    : await matchesRef.get();
+
+  let since = incremental ? state.since : 0;
+  const changed = new Map();
+  for (const d of snap.docs) {
+    const data = d.data();
+    const ms = data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0;
+    if (ms > since) since = ms;
+    changed.set(d.id, plain(data));
+  }
+
+  let matches, localOnly = [];
+  if (incremental) {
+    // Changed matches replace their local copy; everything else stays.
+    const byId = new Map(local.map(m => [m.Id, m]));
+    for (const [id, m] of changed) byId.set(id, m);
+    matches = [...byId.values()];
+  } else {
+    localOnly = local.filter(m => !changed.has(m.Id));
+    matches = [...changed.values(), ...localOnly];
+  }
+  matches.sort((a, b) => new Date(a.Timestamp) - new Date(b.Timestamp));
+
   // Write beside the log and rename over it, so a failure halfway never
   // leaves a truncated log behind.
   const tmp = paths.log + '.tmp';
   writeFileSync(tmp, JSON.stringify(matches, null, 2), 'utf8');
   renameSync(tmp, paths.log);
-  console.log(`pulled ${remote.size} match(es) from the database` +
-    (localOnly.length ? `; kept ${localOnly.length} not uploaded yet` : ''));
+  writeFileSync(paths.state, JSON.stringify({ since, fullAt: incremental ? state.fullAt : Date.now() }, null, 2), 'utf8');
+  console.log(incremental
+    ? `pulled ${changed.size} changed match(es) from the database (${matches.length} in the log)`
+    : `pulled ${changed.size} match(es) from the database (full)` +
+      (localOnly.length ? `; kept ${localOnly.length} not uploaded yet` : ''));
 }
 
 async function pushMeta(log) {
@@ -177,10 +217,10 @@ function canonical(value) {
 
 const [cmd, ...args] = process.argv.slice(2);
 try {
-  if (cmd === 'pull') await pull();
+  if (cmd === 'pull') await pull(args[0] === '--full');
   else if (cmd === 'push' && args[0] === '--all') await push('all');
   else if (cmd === 'push' && args.length) await push(args);
-  else { console.log('usage: sync.mjs pull | push --all | push <match id> ...'); process.exit(2); }
+  else { console.log('usage: sync.mjs pull [--full] | push --all | push <match id> ...'); process.exit(2); }
 } catch (e) {
   console.error(`sync failed: ${e.code ?? ''} ${e.message.split('\n')[0]}`);
   process.exit(1);

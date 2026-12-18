@@ -17,7 +17,9 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
   getFirestore, collection, doc, getDocs, getDoc, updateDoc, runTransaction, writeBatch, serverTimestamp,
+  query, where, Timestamp,
 } from 'firebase/firestore';
+import { cacheGet, cacheSet, cacheClear } from './cache.js';
 
 // Not a secret: a web app's config identifies the project, and access is
 // controlled by firestore.rules.
@@ -36,27 +38,74 @@ const db = getFirestore(app);
 
 export function watchSignIn(callback) { return onAuthStateChanged(auth, callback); }
 export function signIn() { return signInWithPopup(auth, new GoogleAuthProvider()); }
-export function signOutUser() { return signOut(auth); }
+// Signing out also forgets the cached matches, so they don't stay readable in
+// this browser for whoever uses it next.
+export async function signOutUser() { await cacheClear(); return signOut(auth); }
 export function currentEmail() { return auth.currentUser?.email ?? ''; }
 
 // The dashboard was written against four globals the capture scripts used to
 // write into data.js. Filling the same globals from the database keeps the
 // rest of the app unaware of where its data comes from.
+//
+// The matches are cached in this browser (cache.js). The free plan allows
+// 50,000 document reads a day, and reading every match (~600) on every visit
+// ran that out in an afternoon of reloads. So a visit asks only for matches
+// whose updatedAt is newer than the newest it has seen - usually none, which
+// costs one read. Every write (dashboard edits and the PC's pushes) sets
+// updatedAt and nothing deletes matches, so that is all that can change. A
+// full read still happens once a week, and the first time on a browser.
+//
+// If the database can't be reached at all (quota, network) and there is a
+// cached copy, that copy is shown instead of an error - loadInfo.stale says so.
+const CACHE_KEY = 'matches.v1';
+const FULL_EVERY_MS = 7 * 86400000;
+const OVERLAP_MS = 5 * 60000;   // re-read a few minutes back, against clock edge cases
+
+export let loadInfo = { stale: false, read: 0, cached: 0, full: false };
+
 export async function loadIntoGlobals() {
-  const [matchSnap, configSnap, rosterSnap] = await Promise.all([
-    getDocs(collection(db, 'matches')),
-    getDoc(doc(db, 'meta', 'config')),
-    getDoc(doc(db, 'meta', 'roster')),
-  ]);
-  const config = configSnap.exists() ? configSnap.data() : {};
-  window.OW_DATA = matchSnap.docs.map(d => {
-    const m = d.data();
-    delete m.updatedAt;
-    return m;
-  });
+  const cached = await cacheGet(CACHE_KEY);
+  const usable = cached && cached.project === firebaseConfig.projectId;
+  const incremental = usable && cached.since && Date.now() - cached.fullAt < FULL_EVERY_MS;
+  let matches, config, roster;
+  try {
+    const matchQuery = incremental
+      ? query(collection(db, 'matches'), where('updatedAt', '>', Timestamp.fromMillis(cached.since - OVERLAP_MS)))
+      : collection(db, 'matches');
+    const [matchSnap, configSnap, rosterSnap] = await Promise.all([
+      getDocs(matchQuery),
+      getDoc(doc(db, 'meta', 'config')),
+      getDoc(doc(db, 'meta', 'roster')),
+    ]);
+    const byId = new Map(incremental ? Object.entries(cached.matches) : []);
+    let since = incremental ? cached.since : 0;
+    for (const d of matchSnap.docs) {
+      const m = d.data();
+      const ms = m.updatedAt && typeof m.updatedAt.toMillis === 'function' ? m.updatedAt.toMillis() : 0;
+      if (ms > since) since = ms;
+      delete m.updatedAt;
+      byId.set(d.id, m);
+    }
+    matches = Object.fromEntries([...byId].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    config = configSnap.exists() ? configSnap.data() : {};
+    roster = rosterSnap.exists() ? rosterSnap.data().players || [] : [];
+    delete config.updatedAt;
+    loadInfo = { stale: false, read: matchSnap.size, cached: byId.size - matchSnap.size, full: !incremental };
+    await cacheSet(CACHE_KEY, {
+      project: firebaseConfig.projectId, since, fullAt: incremental ? cached.fullAt : Date.now(),
+      matches, config, roster,
+    });
+  } catch (e) {
+    // Signed-in but refused is a real answer, not something to paper over.
+    if (!usable || e.code === 'permission-denied') throw e;
+    matches = cached.matches; config = cached.config || {}; roster = cached.roster || [];
+    loadInfo = { stale: true, read: 0, cached: Object.keys(matches).length, full: false, error: e.code || e.message };
+    readOnly = true;   // saves would fail against an unreachable database anyway
+  }
+  window.OW_DATA = Object.values(matches);
   window.OW_TRACKED_PLAYERS = config.trackedPlayers || [];
   window.OW_OWNER = config.owner || window.OW_TRACKED_PLAYERS[0] || '';
-  window.OW_ROSTER = rosterSnap.exists() ? rosterSnap.data().players || [] : [];
+  window.OW_ROSTER = roster;
 }
 
 // ---------------------------------------------------------------------------
