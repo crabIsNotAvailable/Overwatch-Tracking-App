@@ -20,7 +20,10 @@ $places = @(
 foreach ($dir in $places) {
     $path = Join-Path $dir 'Overwatch Tracker.lnk'
     $lnk = $shell.CreateShortcut($path)
-    $lnk.TargetPath = $launcher
+    # Target cmd.exe rather than the .cmd itself: Windows won't offer
+    # 'Pin to taskbar' for a shortcut that points straight at a batch file.
+    $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $lnk.Arguments = '/c ""' + $launcher + '""'
     $lnk.WorkingDirectory = $root
     $lnk.Description = 'Start the Overwatch match tracker'
     # The tracker's own icon (assets\app\tracker.ico, made from the logo with
