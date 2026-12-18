@@ -1,0 +1,98 @@
+/* Two themes, one set of roles. Every colour below is referenced by role
+   (--ink, --accent, --series-1 ...) and only defined here, per theme, so the
+   rest of the sheet - and the charts, via chartTheme.js - never mention a hex.
+
+   The user's reference palettes are kept for surfaces, fills and highlights.
+   They are too pale (pink) or too dark (violet) to carry text or a 2px chart
+   line, so text, accents and series are deeper/brighter steps of the same
+   hues, each checked with the data-viz validator: text >= 4.5:1 on every
+   surface it sits on, chart series >= 3:1 against the card and clear of the
+   colour-blind separation floors as a set of three. */
+
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 20px;
+  --radius-inner: 12px;
+  --radius-pill: 999px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Reference: #FFFFFF #FEF1F0 #FDE1DE #F4BCB6 #F2A6A1 */
+  --plane:          #fef1f0;
+  --surface:        #ffffff;
+  --surface-hover:  #fff7f6;
+  --highlight:      #fde1de;   /* selected row, active list item */
+  --border:         rgba(242, 166, 161, 0.30);
+  --grid:           #f9e4e2;
+  --baseline:       #f4bcb6;
+  --shadow:         0 1px 2px rgba(150, 60, 70, 0.04), 0 10px 30px -12px rgba(190, 90, 100, 0.14);
+
+  --ink:            #2a1d22;   /* 16.2:1 on white */
+  --ink-2:          #5e474d;   /*  8.5:1 on white, 6.8:1 on highlight */
+  --ink-muted:      #7d5f65;   /*  5.7:1 on white, 4.6:1 on highlight */
+
+  --accent:         #b8385a;   /* 5.6:1 on white; white on it 5.6:1 */
+  --accent-ink:     #ffffff;
+  --accent-soft:    #fde1de;
+  --enemy-mark:     #d9c2c5;
+
+  /* Chart series: rose / amber / blue. Worst colour-blind pair dE 10.8,
+     worst normal-vision pair dE 16.7, all >= 3:1 on white and on the plane. */
+  --series-1:       #d0436a;
+  --series-2:       #c77a12;
+  --series-3:       #1f7cb0;
+  --chart-grid:     #f6e2e0;
+
+  --good:           #1e7a3c;   /* 5.4:1 */
+  --critical:       #b42335;   /* 6.5:1 */
+  --warning:        #c98a00;
+  --warning-ink:    #8a5a00;   /* 5.9:1 */
+
+  /* Tooltips invert, so they read as a label floating over the chart rather
+     than another card. */
+  --tooltip-bg:        #2a1d22;
+  --tooltip-ink:       #ffffff;
+  --tooltip-ink-muted: #e9cfcc;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Reference: #1F2332 #322D42 #4B3A74 #B7A3CB #C4C4C4 */
+  --plane:          #1f2332;
+  --surface:        #282839;
+  --surface-hover:  #2e2c40;
+  --highlight:      #4b3a74;
+  --border:         rgba(183, 163, 203, 0.12);
+  --grid:           rgba(183, 163, 203, 0.09);
+  --baseline:       #433d58;
+  --shadow:         none;
+
+  --ink:            #f1edf7;   /* 12.6:1 on the card */
+  --ink-2:          #c4c4c4;   /*  8.3:1 */
+  --ink-muted:      #9c96ae;   /*  5.1:1 on the card, 4.7:1 on #322d42 */
+
+  --accent:         #b7a3cb;   /* 6.3:1 as text on the card */
+  --accent-ink:     #1f2332;   /* 6.8:1 on the accent */
+  --accent-soft:    #4b3a74;
+  --enemy-mark:     #5e5873;
+
+  /* Lavender / amber / teal, stepped into the dark lightness band. Worst
+     colour-blind pair dE 11.6, worst normal-vision pair dE 18.7. */
+  --series-1:       #9a80dc;
+  --series-2:       #c2842a;
+  --series-3:       #2fa38f;
+  --chart-grid:     rgba(183, 163, 203, 0.08);
+
+  --good:           #4cc38a;   /* 6.6:1 */
+  --critical:       #f2777f;   /* 5.3:1 */
+  --warning:        #e7b552;
+  --warning-ink:    #e7b552;   /* 7.7:1 */
+
+  --tooltip-bg:        #ece6f5;
+  --tooltip-ink:       #1f2332;
+  --tooltip-ink-muted: #4f4866;
+}
+

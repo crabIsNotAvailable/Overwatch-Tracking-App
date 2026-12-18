@@ -1,0 +1,95 @@
+{
+  "Comment": "Hand-transcribed from the real captures in screenshots/. Used by Test-Accuracy.ps1 to measure the reader. Hero is only filled in where it is certain - the post-match panel on the right names the capturing player's hero outright, and some others are unmistakable - because several heroes in these captures are recent additions whose portraits are easy to confuse by eye. Note the last three are the 'ENDORSE PLAYERS' end screen rather than the held scoreboard, which is deliberate coverage: its table sits in a different place.",
+  "Shots": [
+    {
+      "File": "ScreenShot_26-08-21_14-52-57-000.jpg",
+      "Map": "Hollywood",
+      "DurationSeconds": 648,
+      "Outcome": "EnemyWin",
+      "Players": [
+        { "Name": "SIBERHOMELES", "Team": "Ally",  "Role": "Tank",    "Hero": "Orisa",       "Elims": 16, "Assists": 2,  "Deaths": 6, "Damage": 11972, "Healing": 0,     "Mitigated": 14520 },
+        { "Name": "BEILEKKGEE",   "Team": "Ally",  "Role": "DPS",     "Hero": "",            "Elims": 10, "Assists": 0,  "Deaths": 7, "Damage": 8470,  "Healing": 316,   "Mitigated": 497 },
+        { "Name": "MIGHTYMEKA",   "Team": "Ally",  "Role": "DPS",     "Hero": "Tracer",      "Elims": 15, "Assists": 0,  "Deaths": 9, "Damage": 5143,  "Healing": 0,     "Mitigated": 59 },
+        { "Name": "CrabisBad",    "Team": "Ally",  "Role": "Support", "Hero": "Illari",      "Elims": 16, "Assists": 5,  "Deaths": 8, "Damage": 9182,  "Healing": 6539,  "Mitigated": 0 },
+        { "Name": "САНДЕВИСТАН",  "Team": "Ally",  "Role": "Support", "Hero": "Zenyatta",    "Elims": 11, "Assists": 14, "Deaths": 9, "Damage": 4177,  "Healing": 9642,  "Mitigated": 0 },
+        { "Name": "HIKAKU",       "Team": "Enemy", "Role": "Tank",    "Hero": "Roadhog",     "Elims": 20, "Assists": 13, "Deaths": 7, "Damage": 9574,  "Healing": 1882,  "Mitigated": 4559 },
+        { "Name": "CECILIE",      "Team": "Enemy", "Role": "DPS",     "Hero": "",            "Elims": 8,  "Assists": 2,  "Deaths": 2, "Damage": 3094,  "Healing": 0,     "Mitigated": 0 },
+        { "Name": "ENITE",        "Team": "Enemy", "Role": "DPS",     "Hero": "Tracer",      "Elims": 19, "Assists": 0,  "Deaths": 5, "Damage": 7794,  "Healing": 100,   "Mitigated": 128 },
+        { "Name": "CIRI",         "Team": "Enemy", "Role": "Support", "Hero": "",            "Elims": 16, "Assists": 13, "Deaths": 6, "Damage": 3572,  "Healing": 8550,  "Mitigated": 0 },
+        { "Name": "ХИЛЮНЕОРИ",    "Team": "Enemy", "Role": "Support", "Hero": "",            "Elims": 11, "Assists": 20, "Deaths": 3, "Damage": 2213,  "Healing": 10145, "Mitigated": 679 }
+      ]
+    },
+    {
+      "File": "ScreenShot_26-08-21_15-00-03-000.jpg",
+      "Map": "New Queen Street",
+      "DurationSeconds": 249,
+      "Outcome": "AllyWin",
+      "Players": [
+        { "Name": "TOM",          "Team": "Ally",  "Role": "Tank",    "Hero": "Reinhardt",   "Elims": 9,  "Assists": 3,  "Deaths": 1, "Damage": 4268, "Healing": 0,    "Mitigated": 3852 },
+        { "Name": "CrabisBad",    "Team": "Ally",  "Role": "DPS",     "Hero": "Emre",        "Elims": 14, "Assists": 0,  "Deaths": 2, "Damage": 4714, "Healing": 450,  "Mitigated": 43 },
+        { "Name": "MINTTIMMYBOB", "Team": "Ally",  "Role": "DPS",     "Hero": "",            "Elims": 8,  "Assists": 0,  "Deaths": 2, "Damage": 2785, "Healing": 114,  "Mitigated": 0 },
+        { "Name": "ENKOR",        "Team": "Ally",  "Role": "Support", "Hero": "",            "Elims": 9,  "Assists": 9,  "Deaths": 2, "Damage": 1712, "Healing": 2404, "Mitigated": 224 },
+        { "Name": "VEXA",         "Team": "Ally",  "Role": "Support", "Hero": "Baptiste",    "Elims": 2,  "Assists": 7,  "Deaths": 2, "Damage": 427,  "Healing": 4212, "Mitigated": 140 },
+        { "Name": "REVYDOSMANOS", "Team": "Enemy", "Role": "Tank",    "Hero": "",            "Elims": 3,  "Assists": 0,  "Deaths": 3, "Damage": 3886, "Healing": 0,    "Mitigated": 805 },
+        { "Name": "DENTHA",       "Team": "Enemy", "Role": "DPS",     "Hero": "Hanzo",       "Elims": 3,  "Assists": 1,  "Deaths": 5, "Damage": 1188, "Healing": 0,    "Mitigated": 0 },
+        { "Name": "GABITGN",      "Team": "Enemy", "Role": "DPS",     "Hero": "Soldier: 76", "Elims": 5,  "Assists": 0,  "Deaths": 5, "Damage": 2923, "Healing": 636,  "Mitigated": 0 },
+        { "Name": "MARCROOL",     "Team": "Enemy", "Role": "Support", "Hero": "Zenyatta",    "Elims": 2,  "Assists": 3,  "Deaths": 5, "Damage": 1954, "Healing": 2076, "Mitigated": 0 },
+        { "Name": "VECTTORX",     "Team": "Enemy", "Role": "Support", "Hero": "",            "Elims": 2,  "Assists": 3,  "Deaths": 4, "Damage": 1559, "Healing": 2869, "Mitigated": 0 }
+      ]
+    },
+    {
+      "File": "ScreenShot_26-08-21_13-25-05-000.jpg",
+      "Map": "Eichenwalde",
+      "DurationSeconds": 234,
+      "Outcome": "EnemyWin",
+      "Players": [
+        { "Name": "JOEFROZE",     "Team": "Ally",  "Role": "Tank",    "Hero": "",         "Elims": 3,  "Assists": 0, "Deaths": 4, "Damage": 3154, "Healing": 468,  "Mitigated": 6480 },
+        { "Name": "CrabisBad",    "Team": "Ally",  "Role": "DPS",     "Hero": "Emre",     "Elims": 3,  "Assists": 0, "Deaths": 5, "Damage": 1903, "Healing": 328,  "Mitigated": 0 },
+        { "Name": "FAREN",        "Team": "Ally",  "Role": "DPS",     "Hero": "",         "Elims": 6,  "Assists": 0, "Deaths": 5, "Damage": 3449, "Healing": 0,    "Mitigated": 0 },
+        { "Name": "AZTEK",        "Team": "Ally",  "Role": "Support", "Hero": "",         "Elims": 2,  "Assists": 4, "Deaths": 3, "Damage": 293,  "Healing": 3754, "Mitigated": 0 },
+        { "Name": "BLACKKENTTV",  "Team": "Ally",  "Role": "Support", "Hero": "",         "Elims": 1,  "Assists": 3, "Deaths": 6, "Damage": 1320, "Healing": 2789, "Mitigated": 0 },
+        { "Name": "НеЖнец",       "Team": "Enemy", "Role": "Tank",    "Hero": "Zarya",    "Elims": 10, "Assists": 4, "Deaths": 0, "Damage": 5278, "Healing": 0,    "Mitigated": 3184 },
+        { "Name": "FAIRYBEKKER",  "Team": "Enemy", "Role": "DPS",     "Hero": "Hanzo",    "Elims": 14, "Assists": 3, "Deaths": 2, "Damage": 5451, "Healing": 0,    "Mitigated": 0 },
+        { "Name": "GLOW",         "Team": "Enemy", "Role": "DPS",     "Hero": "Sojourn",  "Elims": 13, "Assists": 0, "Deaths": 2, "Damage": 2872, "Healing": 0,    "Mitigated": 0 },
+        { "Name": "RUBEDO",       "Team": "Enemy", "Role": "Support", "Hero": "",         "Elims": 5,  "Assists": 8, "Deaths": 3, "Damage": 1146, "Healing": 2849, "Mitigated": 1903 },
+        { "Name": "SORU",         "Team": "Enemy", "Role": "Support", "Hero": "",         "Elims": 4,  "Assists": 8, "Deaths": 1, "Damage": 1467, "Healing": 3012, "Mitigated": 0 }
+      ]
+    },
+    {
+      "File": "ScreenShot_26-08-21_13-32-43-000.jpg",
+      "Map": "Colosseo",
+      "DurationSeconds": 304,
+      "Outcome": "AllyWin",
+      "Players": [
+        { "Name": "НеЖнец",       "Team": "Ally",  "Role": "Tank",    "Hero": "Roadhog", "Elims": 15, "Assists": 1,  "Deaths": 0, "Damage": 6905, "Healing": 4603, "Mitigated": 808 },
+        { "Name": "CrabisBad",    "Team": "Ally",  "Role": "DPS",     "Hero": "Emre",    "Elims": 11, "Assists": 0,  "Deaths": 2, "Damage": 5858, "Healing": 306,  "Mitigated": 0 },
+        { "Name": "NINJALOL36",   "Team": "Ally",  "Role": "DPS",     "Hero": "",        "Elims": 9,  "Assists": 3,  "Deaths": 4, "Damage": 4141, "Healing": 0,    "Mitigated": 0 },
+        { "Name": "LEGA",         "Team": "Ally",  "Role": "Support", "Hero": "Mercy",   "Elims": 0,  "Assists": 10, "Deaths": 1, "Damage": 0,    "Healing": 4667, "Mitigated": 0 },
+        { "Name": "ZODIAK",       "Team": "Ally",  "Role": "Support", "Hero": "",        "Elims": 4,  "Assists": 5,  "Deaths": 3, "Damage": 1768, "Healing": 3542, "Mitigated": 642 },
+        { "Name": "BEDBREAKER69", "Team": "Enemy", "Role": "Tank",    "Hero": "D.Va",    "Elims": 6,  "Assists": 2,  "Deaths": 4, "Damage": 4386, "Healing": 849,  "Mitigated": 4853 },
+        { "Name": "JOJOESTAR",    "Team": "Enemy", "Role": "DPS",     "Hero": "Tracer",  "Elims": 4,  "Assists": 0,  "Deaths": 4, "Damage": 3070, "Healing": 83,   "Mitigated": 0 },
+        { "Name": "MONKEYDLUFFY", "Team": "Enemy", "Role": "DPS",     "Hero": "Bastion", "Elims": 5,  "Assists": 1,  "Deaths": 6, "Damage": 6769, "Healing": 0,    "Mitigated": 264 },
+        { "Name": "KAWAIIPOTATO", "Team": "Enemy", "Role": "Support", "Hero": "",        "Elims": 0,  "Assists": 3,  "Deaths": 5, "Damage": 880,  "Healing": 2918, "Mitigated": 153 },
+        { "Name": "LEX",          "Team": "Enemy", "Role": "Support", "Hero": "",        "Elims": 6,  "Assists": 0,  "Deaths": 4, "Damage": 2484, "Healing": 2354, "Mitigated": 0 }
+      ]
+    },
+    {
+      "File": "ScreenShot_26-08-21_13-43-28-000.jpg",
+      "Map": "Midtown",
+      "DurationSeconds": 487,
+      "Outcome": "AllyWin",
+      "Players": [
+        { "Name": "RUDSON2169",   "Team": "Ally",  "Role": "Tank",    "Hero": "",       "Elims": 18, "Assists": 3,  "Deaths": 5, "Damage": 10159, "Healing": 723,  "Mitigated": 7642 },
+        { "Name": "RONRIIGAARU",  "Team": "Ally",  "Role": "DPS",     "Hero": "Sombra", "Elims": 17, "Assists": 9,  "Deaths": 6, "Damage": 6891,  "Healing": 265,  "Mitigated": 0 },
+        { "Name": "SIMPSINA",     "Team": "Ally",  "Role": "DPS",     "Hero": "Ashe",   "Elims": 13, "Assists": 0,  "Deaths": 7, "Damage": 6291,  "Healing": 0,    "Mitigated": 0 },
+        { "Name": "CrabisBad",    "Team": "Ally",  "Role": "Support", "Hero": "Illari", "Elims": 14, "Assists": 4,  "Deaths": 6, "Damage": 7154,  "Healing": 5873, "Mitigated": 0 },
+        { "Name": "BLINDSHOT",    "Team": "Ally",  "Role": "Support", "Hero": "",       "Elims": 8,  "Assists": 12, "Deaths": 6, "Damage": 1507,  "Healing": 6397, "Mitigated": 621 },
+        { "Name": "VIKING4444",   "Team": "Enemy", "Role": "Tank",    "Hero": "",       "Elims": 8,  "Assists": 4,  "Deaths": 7, "Damage": 7387,  "Healing": 952,  "Mitigated": 9487 },
+        { "Name": "BELPHEGOR",    "Team": "Enemy", "Role": "DPS",     "Hero": "",       "Elims": 16, "Assists": 1,  "Deaths": 6, "Damage": 10127, "Healing": 373,  "Mitigated": 0 },
+        { "Name": "MARROV",       "Team": "Enemy", "Role": "DPS",     "Hero": "",       "Elims": 24, "Assists": 0,  "Deaths": 6, "Damage": 8983,  "Healing": 221,  "Mitigated": 281 },
+        { "Name": "CIRI",         "Team": "Enemy", "Role": "Support", "Hero": "",       "Elims": 7,  "Assists": 12, "Deaths": 7, "Damage": 3692,  "Healing": 6865, "Mitigated": 0 },
+        { "Name": "MOONXBUNNY",   "Team": "Enemy", "Role": "Support", "Hero": "",       "Elims": 3,  "Assists": 13, "Deaths": 4, "Damage": 533,   "Healing": 8978, "Mitigated": 0 }
+      ]
+    }
+  ]
+}

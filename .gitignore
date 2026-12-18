@@ -1,0 +1,14 @@
+# Scratch output from diagnostics, and dashboard preview screenshots.
+_probe/
+_preview/
+
+# Every processed capture, full resolution (300+ MB). Kept locally so misreads
+# can be checked against the image; how screenshots reach the hosted site is a
+# separate decision.
+screenshots/
+
+# Backups the repair scripts take before rewriting the log or roster.
+data/*.before-*.json
+data/matches.backup.json
+
+# node_modules/ and dist/ are ignored in dashboard/.gitignore.

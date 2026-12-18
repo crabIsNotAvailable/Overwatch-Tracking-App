@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overwatch Match Tracker</title>
+<!-- Before anything paints, so the saved theme is applied without a flash of
+     the other one. Same key and rule as src/theme.js, which takes over from
+     here (toggle, remembering, following the OS). -->
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("owTheme.v1"); } catch (e) {}
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+
+<datalist id="mapNames"></datalist>
+
+<header>
+  <div class="brand">
+    <h1>Overwatch Match Tracker</h1>
+    <span class="sub" id="matchCount"></span>
+  </div>
+  <nav>
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="matches">Matches</button>
+    <button data-tab="everyone">Everyone seen</button>
+  </nav>
+  <button class="iconBtn" id="themeToggle" type="button" aria-label="Switch theme">
+    <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<div class="saveBar" id="saveBar" hidden>
+  <strong id="saveCount"></strong>
+  <span class="sub">Saved in this browser. Download them and run
+    <code>capture\Apply-Corrections.ps1</code> to write them into your data and teach the
+    name matcher.</span>
+  <button class="primary" id="downloadBtn">Download corrections</button>
+  <button class="ghost" id="discardBtn">Discard</button>
+</div>
+
+<!-- ============ OVERVIEW: one tracked player at a time ============ -->
+<section id="panel-overview">
+  <!-- Who and in what unit sit on one line; the hero row below narrows it. -->
+  <div class="toolbar">
+    <div class="chips" id="playerChips"></div>
+    <div class="chips rateChips" id="rateChips"></div>
+  </div>
+  <div class="chips heroChips" id="heroChips"></div>
+  <div id="overviewBody"></div>
+</section>
+
+<!-- ============ MATCHES: the scoreboard, editable ============ -->
+<section id="panel-matches" hidden>
+  <div class="filterBlock">
+    <div class="chips" id="filterPlayerChips"></div>
+    <div class="chips heroChips" id="filterHeroChips"></div>
+    <div class="filterRow">
+      <label class="matchField">Map
+        <select id="filterMap"></select>
+      </label>
+      <button class="ghost" id="clearFilters" hidden>Clear</button>
+      <span class="sub" id="filterCount"></span>
+    </div>
+  </div>
+  <div class="matchLayout">
+    <div class="matchList" id="matchList"></div>
+    <div class="matchDetailPane" id="matchDetail"></div>
+  </div>
+</section>
+
+<!-- ============ EVERYONE: rename misread players ============ -->
+<section id="panel-everyone" hidden>
+  <h2>Everyone the tracker has seen</h2>
+  <p class="sub">
+    Names read straight off the scoreboard. Overwatch's font is hard on OCR, so
+    strangers often come through garbled &mdash; fix one here and every future
+    capture of that player is recognised automatically.
+  </p>
+  <div class="chips rateChips" id="everyoneRateChips"></div>
+  <div class="tableCard">
+    <table>
+      <thead>
+        <tr id="everyoneHead">
+        </tr>
+      </thead>
+      <tbody id="everyoneBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Written by the capture scripts into public/ and loaded as plain scripts,
+     not bundled: they are regenerated after every capture, and a refresh has
+     to pick that up without a rebuild. They define OW_DATA, OW_ROSTER,
+     OW_TRACKED_PLAYERS, OW_OWNER and OW_PORTRAITS. -->
+<script src="data.js"></script>
+<!-- Written by capture\Import-Portraits.ps1; the dashboard works without it. -->
+<script src="portraits.js"></script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

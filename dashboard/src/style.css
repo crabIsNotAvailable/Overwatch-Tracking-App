@@ -1,0 +1,343 @@
+/* Layout and components. Every colour is a role from tokens.css, never a hex,
+   so both themes come from the same rules. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 32px 64px;
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 40px 0 4px; font-weight: 600; }
+h2 + .sub { margin: 0 0 14px; }
+
+a { color: var(--accent); }
+code { font-size: 12px; }
+
+/* Thin, quiet scrollbars - three panes on this page scroll, and the default
+   bars were the heaviest lines on it. */
+* { scrollbar-width: thin; scrollbar-color: var(--baseline) transparent; }
+
+/* ---------- header & nav ---------- */
+
+header {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 20px 0 18px;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sub { color: var(--ink-muted); font-size: 13px; }
+
+/* Tabs are a segmented pill: one track, the active tab a raised pill on it. */
+nav {
+  display: flex; gap: 2px; padding: 4px; margin-left: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+nav button {
+  background: none; border: none; color: var(--ink-muted);
+  padding: 6px 16px; border-radius: var(--radius-pill); cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 550;
+}
+nav button:hover { color: var(--ink); }
+nav button.active { background: var(--accent); color: var(--accent-ink); }
+
+.iconBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink-muted);
+}
+.iconBtn:hover { color: var(--ink); }
+/* The icon shows the theme you would switch to, like most OS toggles. */
+[data-theme="light"] .icon-sun,
+[data-theme="dark"] .icon-moon { display: none; }
+
+section[hidden] { display: none; }
+
+/* ---------- chips ---------- */
+
+.toolbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 4px;
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip {
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink-2);
+  padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer;
+  font: inherit; font-size: 13px;
+}
+.chip:hover { color: var(--ink); border-color: var(--baseline); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chip .n { color: inherit; opacity: 0.65; margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+/* The unit is the part that changes when you switch Per 10 min / Per match /
+   Per life, so it is de-emphasised against the stat name rather than shouting
+   in the same weight. */
+th .unit { font-weight: 400; opacity: 0.75; letter-spacing: 0; text-transform: none; }
+.chipLabel { align-self: center; color: var(--ink-muted); font-size: 12px; margin-right: 4px; }
+
+/* The rate toggle is one control with three states, so it is drawn as one
+   segmented pill rather than three separate chips that look independent. */
+.segmented {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill);
+}
+.segmented .chip { border: none; background: none; padding: 5px 13px; }
+.segmented .chip.active { background: var(--highlight); color: var(--ink); }
+
+/* ---------- hero portraits ---------- */
+/* Only the tracked players' own heroes have a portrait imported, so the
+   initials badge is the normal case for everyone else, not an error state. */
+
+.portrait {
+  border-radius: 50%; object-fit: cover; vertical-align: middle;
+  background: var(--highlight); flex: none;
+}
+.portrait.blank {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink-2); font-weight: 600; letter-spacing: 0.02em;
+}
+.heroCell { display: inline-flex; align-items: center; gap: 8px; }
+.heroCell.right { justify-content: flex-end; }
+/* Only chips with a portrait tuck it into the left curve; "All heroes" has none. */
+.heroChips .chip { display: inline-flex; align-items: center; gap: 7px; }
+.heroChips .chip:has(.portrait) { padding-left: 4px; }
+
+tr.pickable { cursor: pointer; }
+tr.pickable.picked { background: var(--highlight); }
+tr.pickable.picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* ---------- stat tiles ---------- */
+/* Label first, small and muted; the number carries the tile. */
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.tile, .chartCard, .tableCard, .matchList, .detail {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-card); box-shadow: var(--shadow);
+}
+.tile { padding: 20px 22px; }
+.tile .label { color: var(--ink-muted); font-size: 13px; }
+.tile .value { font-size: 32px; font-weight: 700; line-height: 1.15; margin-top: 6px; letter-spacing: -0.02em; }
+.tile .note  { color: var(--ink-muted); font-size: 12px; margin-top: 4px; }
+
+/* ---------- charts ---------- */
+
+/* Two across, not four. auto-fit put all four charts on one row on a wide
+   screen, which squeezed each one too narrow to read a 219-point line in.
+   minmax(0, ...) rather than a px floor so a canvas can never push the grid
+   wider than the page. */
+.chartGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* Chart.js runs with maintainAspectRatio off, so the canvas fills whatever
+   height its box has - which means the height is set here, not on the
+   canvas. The card is a column so the title row takes what it needs and the
+   chart box gets the rest; clamp trades some height back on a short window
+   instead of scrolling the tables off the page. */
+.chartCard {
+  display: flex; flex-direction: column;
+  padding: 20px 22px 14px;
+  height: clamp(300px, 40vh, 460px);
+}
+.chartBox { position: relative; flex: 1; min-height: 0; }
+.cardHead {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 12px;
+}
+.cardTitle { font-size: 14px; font-weight: 600; margin: 0; }
+.cardSub { color: var(--ink-muted); font-size: 12px; margin: 2px 0 0; }
+
+/* Legend keys are short strokes, mirroring the line they name; the text stays
+   in ink, never the series colour. */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; padding-top: 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+.legend i { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
+
+/* ---------- tables ---------- */
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:last-child td { border-bottom: none; }
+th { color: var(--ink-muted); font-weight: 500; font-size: 12px; }
+tbody tr:hover { background: var(--surface-hover); }
+.tableCard { padding: 8px 14px; overflow-x: auto; }
+.muted { color: var(--ink-muted); }
+.empty { color: var(--ink-muted); padding: 24px 0; }
+
+/* ---------- outcome badges ---------- */
+/* Always carry a word as well as a colour - the status palette is never the
+   only thing distinguishing win from loss. */
+
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill);
+  font-size: 12px; font-weight: 600;
+}
+.badge.win     { color: var(--good);     background: color-mix(in srgb, var(--good) 13%, transparent); }
+.badge.loss    { color: var(--critical); background: color-mix(in srgb, var(--critical) 12%, transparent); }
+.badge.unknown { color: var(--ink-muted); background: color-mix(in srgb, var(--ink-muted) 12%, transparent); }
+
+.role { color: var(--ink-muted); font-size: 12px; }
+
+/* ---------- match list & detail ---------- */
+
+/* Two panes that scroll independently and together fill whatever is left of
+   the window, so paging through the match list never moves the screenshot out
+   of view. Flex rather than a fixed calc() so the filter block above can be
+   any height without the panes having to know about it; the calc() only
+   accounts for the header. */
+#panel-matches { display: flex; flex-direction: column; height: calc(100vh - 96px); min-height: 520px; }
+.filterBlock { flex: none; }
+.matchLayout {
+  display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 16px;
+  align-items: start; flex: 1; min-height: 0;
+}
+.matchList, .matchDetailPane { height: 100%; overflow-y: auto; }
+/* Room for the detail card's shadow, which the scroll box would otherwise clip. */
+.matchDetailPane { padding: 0 4px 4px 0; }
+
+@media (max-width: 900px) {
+  .matchLayout { grid-template-columns: 1fr; height: auto; }
+  .matchList { max-height: 40vh; }
+  .chartGrid { grid-template-columns: 1fr; }
+  nav { margin-left: 0; }
+}
+
+.filterRow {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.filterRow select {
+  width: auto; min-width: 150px; border-color: var(--border);
+  background: var(--surface); border-radius: var(--radius-pill); padding: 5px 12px;
+}
+/* The chip rows are tighter here than on the Overview - there can be a lot of
+   heroes, and they sit above a fixed-height pane. */
+.filterBlock .chips { margin-bottom: 10px; gap: 6px; }
+.filterBlock .chip { padding: 4px 11px; font-size: 13px; }
+.filterBlock .heroChips { max-height: 84px; overflow-y: auto; }
+.filterBlock .heroChips .chip:has(.portrait) { padding-left: 3px; }
+
+.matchList { padding: 6px; }
+.matchRow {
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 10px;
+  padding: 11px 14px; cursor: pointer; border-radius: var(--radius-inner);
+}
+.matchRow:hover { background: var(--surface-hover); }
+.matchRow.active { background: var(--highlight); }
+/* Row 1 is the timestamp with the match length right-aligned above the
+   win/loss badge, so length and result read as one column. */
+.matchRow .when { color: var(--ink-muted); font-size: 12px; }
+.matchRow .rowDur {
+  text-align: right; color: var(--ink-muted); font-size: 12px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.matchRow .map { font-weight: 600; }
+
+/* Third line: the selected player's hero and their line for that match. */
+.matchRow .rowHero {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--ink-2); font-size: 12px; min-width: 0;
+}
+.matchRow .rowHero span:not(.portrait) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.matchRow .rowScore {
+  text-align: right; color: var(--ink-2); font-size: 12px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.matchRow .rowScore i { color: var(--ink-muted); font-style: normal; margin: 0 1px; }
+.matchRow.excluded .rowHero, .matchRow.excluded .rowScore { opacity: 0.45; }
+
+.detail { padding: 22px 24px; }
+.detail .head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.matchField { color: var(--ink-muted); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.matchField input { width: auto; min-width: 110px; color: var(--ink); }
+#durationInput { min-width: 52px; width: 64px; }
+
+.sbTable td, .sbTable th { padding: 4px 6px; }
+/* Elims/assists/deaths hold one or two digits; damage and healing run to five,
+   so they get the extra width rather than every column being sized for the
+   worst case. */
+.sbTable input.num { width: 52px; }
+.sbTable input.num.wide { width: 72px; }
+.sbTable tbody tr:hover { background: none; }
+.sbTable tr.ally  td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.sbTable tr.enemy td:first-child { box-shadow: inset 3px 0 0 var(--enemy-mark); }
+.sbTable tr.me, .sbTable tbody tr.me:hover { background: var(--highlight); }
+.sbTable td { border-bottom: none; }
+.teamSplit td { padding-top: 16px !important; color: var(--ink-muted); font-size: 12px; font-weight: 500; }
+
+/* ---------- editable fields ---------- */
+
+input, select {
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+  color: var(--ink); font: inherit; padding: 3px 6px; width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+input:hover, select:hover { border-color: var(--baseline); }
+input:focus, select:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+input.num { text-align: right; width: 68px; }
+select { cursor: pointer; }
+select option { background: var(--surface); color: var(--ink); }
+
+/* A value that was present on screen but that OCR could not read. Marked so a
+   wrong zero is never presented as fact. */
+.unread { border-color: var(--warning) !important; background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.lowconf { border-color: var(--baseline); border-style: dashed; }
+.edited { border-color: var(--good) !important; }
+
+.flagKey { color: var(--ink-muted); font-size: 12px; margin: 14px 0 0; }
+.flagKey span { display: inline-block; margin-right: 16px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: baseline; }
+.dot.w { background: var(--warning); }
+.dot.g { background: var(--good); }
+.dot.d { border: 1px dashed var(--ink-muted); }
+
+/* ---------- corrections bar ---------- */
+
+.saveBar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: var(--radius-inner); padding: 10px 16px; margin: 0 0 18px;
+}
+.saveBar strong { color: var(--warning-ink); }
+.saveBar[hidden] { display: none; }
+button.primary {
+  background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink);
+  padding: 7px 16px; border-radius: var(--radius-pill); cursor: pointer; font: inherit; font-weight: 600;
+}
+button.ghost {
+  background: none; border: 1px solid var(--baseline); color: var(--ink-2);
+  padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; font: inherit;
+}
+button.ghost:hover { color: var(--ink); border-color: var(--ink-muted); }
+
+/* Screenshot sits under the scoreboard. It's the detail pane that scrolls, not
+   the page, so reaching it never moves the match list. */
+.shotWrap { margin-top: 16px; }
+
+.shot {
+  width: 100%; max-height: 60vh; object-fit: contain; object-position: left top;
+  border-radius: var(--radius-inner);
+  display: block; cursor: zoom-in;
+}
+.shotHint { color: var(--ink-muted); font-size: 12px; margin: 6px 0 0; }
+.shotMissing { color: var(--ink-muted); font-size: 12px; margin-top: 12px; }
+
+/* ---------- excluded matches ---------- */
+/* Still listed and browsable, but visibly not part of the numbers. */
+
+.matchRow.excluded .map,
+.matchRow.excluded .when { opacity: 0.45; text-decoration: line-through; }
+
+.excludeToggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.excludeToggle input { width: auto; min-width: 0; margin: 0; cursor: pointer; accent-color: var(--accent); }
+
+/* ---------- everyone ---------- */
+
+#panel-everyone h2 { margin-top: 8px; }
+#panel-everyone > .sub { max-width: 70ch; margin: 0 0 16px; }

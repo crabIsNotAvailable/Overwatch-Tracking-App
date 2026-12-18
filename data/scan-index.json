@@ -1,0 +1,65 @@
+﻿{
+    "Comment":  "Files checked and found to hold no readable scoreboard - ordinary gameplay screenshots, mostly. Listed so repeat scans skip them instead of spending a couple of seconds on each every time. Delete this file, or scan with -All, to have them all looked at again.",
+    "Ignored":  [
+                    {
+                        "Key":  "ScreenShot_26-08-21_19-13-42-000.jpg|123951",
+                        "File":  "ScreenShot_26-08-21_19-13-42-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-08-22T16:06:18.3097781+02:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-08-23_20-08-16-000.jpg|424256",
+                        "File":  "ScreenShot_26-08-23_20-08-16-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-08-25T17:23:25.3581909+02:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-08-24_19-57-54-000.jpg|130060",
+                        "File":  "ScreenShot_26-08-24_19-57-54-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-08-25T17:23:25.4050298+02:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-10-26_19-29-27-000.jpg|555840",
+                        "File":  "ScreenShot_26-10-26_19-29-27-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-02T18:45:13.1936011+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-10-26_19-43-21-000.jpg|489067",
+                        "File":  "ScreenShot_26-10-26_19-43-21-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-02T18:45:13.2731502+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-11-02_18-53-36-000.jpg|484488",
+                        "File":  "ScreenShot_26-11-02_18-53-36-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-06T16:56:06.9851862+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-11-02_19-33-20-000.jpg|495215",
+                        "File":  "ScreenShot_26-11-02_19-33-20-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-06T16:56:07.0751758+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-11-02_19-42-13-000.jpg|483208",
+                        "File":  "ScreenShot_26-11-02_19-42-13-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-06T16:56:07.1092621+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-11-03_13-46-48-000.jpg|534902",
+                        "File":  "ScreenShot_26-11-03_13-46-48-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-11-06T16:56:07.1388418+01:00"
+                    },
+                    {
+                        "Key":  "ScreenShot_26-11-27_21-46-54-000.jpg|551542",
+                        "File":  "ScreenShot_26-11-27_21-46-54-000.jpg",
+                        "Reason":  "no scoreboard",
+                        "Checked":  "2026-12-11T10:41:02.0713914+01:00"
+                    }
+                ]
+}
