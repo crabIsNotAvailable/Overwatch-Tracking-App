@@ -107,7 +107,7 @@ If the dashboard ever shows one of the three under a garbled name, add that spel
 
 **2. Check the screenshots path.** `$OverwatchScreenshotsDir` in `capture/config.ps1`.
 
-**3. Run the tracker.** PowerShell blocks unsigned scripts by default, so start it with:
+**3. Run the tracker.** Double-click **`Start Tracker.cmd`** in the repo folder. Once, run `capture\Make-Shortcut.ps1` to put an *Overwatch Tracker* shortcut on the desktop and in the Start menu (right-click it > Pin to taskbar for one-click starts). Under the hood it is just:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "capture\Track-Match.ps1"

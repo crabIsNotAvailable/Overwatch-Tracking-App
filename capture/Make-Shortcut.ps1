@@ -1,0 +1,31 @@
+# Make-Shortcut.ps1
+#
+# Puts an "Overwatch Tracker" shortcut on the desktop (and in the Start menu)
+# that starts the match tracker - "Start Tracker.cmd" in the repo root - so it
+# can be launched with a double-click or pinned to the taskbar.
+#
+#   powershell -ExecutionPolicy Bypass -File "capture\Make-Shortcut.ps1"
+#
+# Re-run it if the repo folder moves.
+
+$root = Split-Path -Parent $PSScriptRoot
+$launcher = Join-Path $root 'Start Tracker.cmd'
+if (-not (Test-Path $launcher)) { Write-Host "[!] Not found: $launcher" -ForegroundColor Red; exit 1 }
+
+$shell = New-Object -ComObject WScript.Shell
+$places = @(
+    [Environment]::GetFolderPath('Desktop'),
+    (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs')
+)
+foreach ($dir in $places) {
+    $path = Join-Path $dir 'Overwatch Tracker.lnk'
+    $lnk = $shell.CreateShortcut($path)
+    $lnk.TargetPath = $launcher
+    $lnk.WorkingDirectory = $root
+    $lnk.Description = 'Start the Overwatch match tracker'
+    # A camera icon from Windows' own icon set.
+    $lnk.IconLocation = "$env:SystemRoot\System32\imageres.dll,68"
+    $lnk.Save()
+    Write-Host "  shortcut: $path"
+}
+Write-Host 'Done. Double-click "Overwatch Tracker" on the desktop, or right-click it > Pin to taskbar.' -ForegroundColor Green
