@@ -5,7 +5,7 @@ import { view, PERIODS, periodPhrase, MAP_TYPES, mapTypeOf, filterRows, isHealer
 import { historyFor, heroPortrait, outcomeBadge, mapImage, mapThumb, didWin } from '../data.js';
 import { matchAwards } from '../awards.js';
 import { gamePlaystyle } from '../playstyle.js';
-import { extractMapName } from '../heroData.js';
+import { extractMapName, getHeroRole } from '../heroData.js';
 import { destroyCharts } from '../charts.js';
 import { escapeHtml, formatStat, formatPct, plural, round, formatDuration } from '../util.js';
 import { navigate } from '../nav.js';
@@ -116,12 +116,33 @@ function detailHtml(s) {
       <p class="sub"><span class="pill">${escapeHtml(mapTypeOf(s.key))}</span> ${plural(s.games, 'game')} · ${formatPct(s.winPct)} win rate (${s.wins}W ${s.losses}L)</p>
     </div></div>
     ${statGrid(s)}
-    <h3 class="detailTitle">Heroes on ${escapeHtml(s.key)}</h3>
-    <div class="miniList">${heroes.map(h => `<button class="listRow" type="button" data-hero="${escapeHtml(h.key)}">
-        ${heroPortrait(h.key, 26)}<span class="listMain"><span class="listName">${escapeHtml(h.key)}</span>
-        <span class="listMeta">${plural(h.games, 'game')}</span></span><span class="listWin">${formatPct(h.winPct)}${winBar(h.winPct)}</span></button>`).join('')}</div>
+    <h3 class="detailTitle">Heroes on ${escapeHtml(s.key)} <span class="unit">${escapeHtml(statUnit('Elims'))}</span></h3>
+    <div class="miniList">${heroes.map(h => `<button class="listRow heroMapRow" type="button" data-hero="${escapeHtml(h.key)}">
+        ${heroPortrait(h.key, 32)}<span class="listMain"><span class="listName">${escapeHtml(h.key)}</span>
+        <span class="listMeta">${plural(h.games, 'game')}</span></span>
+        ${heroStatLine(h)}
+        <span class="listWin">${formatPct(h.winPct)}${winBar(h.winPct)}</span></button>`).join('')}</div>
     <h3 class="detailTitle">Latest games here</h3>
     <div class="recentGames">${recent.map(recentGame).join('')}</div>`;
+}
+
+// A hero's averages on this map, in the chosen unit: eliminations / assists /
+// deaths, then damage, healing (support games) and mitigation (tanks).
+function heroStatLine(h) {
+  const v = stat => h.stats[stat];
+  const vol = [['Damage', 'dmg'], ['Healing', 'heal'], ['Mitigated', 'mit']]
+    .filter(([stat]) => v(stat) !== null && (stat !== 'Mitigated' || getHeroRole(h.key) === 'Tank') && (stat !== 'Healing' || v(stat) > 0))
+    .map(([stat, label]) => `<span><b>${formatStat(stat, v(stat))}</b> ${label}</span>`).join('');
+  const kda = ['Elims', 'Assists', 'Deaths'].map(stat => (v(stat) === null ? '&mdash;' : formatStat(stat, v(stat)))).join('<i>/</i>');
+  return `<span class="heroMapStats"><span class="hmKda">${kda}</span><span class="hmVol">${vol}</span></span>`;
+}
+
+// Damage, healing and mitigation of one game, zeros shown as a dash.
+function volumeLine(p) {
+  return [['Damage', 'dmg'], ['Healing', 'heal'], ['Mitigated', 'mit']].map(([stat, label]) => {
+    const n = Number(p[stat]) || 0;
+    return `<span class="${n ? '' : 'zero'}"><b>${n ? round(n) : '&mdash;'}</b> ${label}</span>`;
+  }).join('');
 }
 
 // Six stats in a 3x2 grid: the number in the chosen unit, and underneath the
@@ -163,7 +184,6 @@ function recentGame(r) {
     ...(awards.mvp === p.Slot ? ['<span class="tag mvp">MVP</span>'] : []),
     ...(style ? [`<span class="tag style" title="${escapeHtml(style.profile)}">${escapeHtml(style.name)}</span>`] : []),
   ];
-  const headline = Number(p.Healing) > Number(p.Damage) ? `${round(Number(p.Healing))} healing` : `${round(Number(p.Damage) || 0)} damage`;
   const when = new Date(m.Timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   return `<button class="recentGame ${won === null ? 'unknown' : won ? 'win' : 'loss'}" type="button" data-match="${escapeHtml(m.Id)}">
       ${heroPortrait(p.Hero, 40)}
@@ -172,7 +192,7 @@ function recentGame(r) {
         <span class="sub">${escapeHtml(p.Hero)} · ${escapeHtml(when)}${m.DurationSeconds ? ` · ${formatDuration(m.DurationSeconds)}` : ''}</span>
       </span>
       <span class="rgSide">
-        <span class="rgHeadline">${headline}</span>
+        <span class="rgVolume">${volumeLine(p)}</span>
         ${tags.length ? `<span class="rgTags">${tags.join('')}</span>` : ''}
       </span>
       ${outcomeBadge(m.Outcome, p.Team)}
