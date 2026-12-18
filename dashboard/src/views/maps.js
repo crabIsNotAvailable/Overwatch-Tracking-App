@@ -1,11 +1,13 @@
 // Maps: win rate by map type, every map sortable by any stat, a detail panel
 // for one map, and the account's best maps per stat.
 
-import { view, PERIODS, periodPhrase, MAP_TYPES, mapTypeOf, filterRows, isHealerRow, statUnit } from '../state.js';
-import { historyFor, heroPortrait, outcomeBadge, mapImage, mapThumb } from '../data.js';
+import { view, PERIODS, periodPhrase, MAP_TYPES, mapTypeOf, filterRows, isHealerRow, statUnit, rateAverage, usableRows, average } from '../state.js';
+import { historyFor, heroPortrait, outcomeBadge, mapImage, mapThumb, didWin } from '../data.js';
+import { matchAwards } from '../awards.js';
+import { gamePlaystyle } from '../playstyle.js';
 import { extractMapName } from '../heroData.js';
 import { destroyCharts } from '../charts.js';
-import { escapeHtml, formatStat, formatPct, plural } from '../util.js';
+import { escapeHtml, formatStat, formatPct, plural, round, formatDuration } from '../util.js';
 import { navigate } from '../nav.js';
 import {
   MIN_GAMES, groupBy, summarise, statColumns, sortSummaries, sortableHeader, wireSortable,
@@ -113,15 +115,66 @@ function detailHtml(s) {
       <h2>${escapeHtml(s.key)}</h2>
       <p class="sub"><span class="pill">${escapeHtml(mapTypeOf(s.key))}</span> ${plural(s.games, 'game')} · ${formatPct(s.winPct)} win rate (${s.wins}W ${s.losses}L)</p>
     </div></div>
-    <div class="miniStats">${['Elims', 'Assists', 'Deaths', 'Damage', ...(s.rows.some(isHealerRow) ? ['Healing'] : [])].map(stat =>
-      `<div><span class="label">${escapeHtml(stat)} <span class="unit">${escapeHtml(statUnit(stat))}</span></span><b>${formatStat(stat, s.stats[stat])}</b></div>`).join('')}</div>
+    ${statGrid(s)}
     <h3 class="detailTitle">Heroes on ${escapeHtml(s.key)}</h3>
     <div class="miniList">${heroes.map(h => `<button class="listRow" type="button" data-hero="${escapeHtml(h.key)}">
         ${heroPortrait(h.key, 26)}<span class="listMain"><span class="listName">${escapeHtml(h.key)}</span>
         <span class="listMeta">${plural(h.games, 'game')}</span></span><span class="listWin">${formatPct(h.winPct)}${winBar(h.winPct)}</span></button>`).join('')}</div>
     <h3 class="detailTitle">Latest games here</h3>
-    <div class="miniList">${recent.map(r => `<button class="listRow" type="button" data-match="${escapeHtml(r.match.Id)}">
-        ${heroPortrait(r.player.Hero, 22)}<span class="listMain"><span class="listName">${new Date(r.match.Timestamp).toLocaleDateString()}</span>
-        <span class="listMeta">${escapeHtml(r.player.Hero)} · ${r.player.Elims}/${r.player.Assists}/${r.player.Deaths}</span></span>
-        ${outcomeBadge(r.match.Outcome, r.player.Team)}</button>`).join('')}</div>`;
+    <div class="recentGames">${recent.map(recentGame).join('')}</div>`;
+}
+
+// Six stats in a 3x2 grid: the number in the chosen unit, and underneath the
+// other reading - your average per game (or per 10 minutes when the unit is
+// already per match). Healing counts support games only, mitigation tank
+// games only; a stat with no such games here shows a dash.
+const GRID_STATS = [
+  ['Elims', 'Eliminations'], ['Assists', 'Assists'], ['Deaths', 'Deaths'],
+  ['Damage', 'Damage'], ['Healing', 'Healing'], ['Mitigated', 'Mitigation'],
+];
+function statGrid(s) {
+  const poolFor = stat => (stat === 'Healing' ? s.rows.filter(isHealerRow)
+    : stat === 'Mitigated' ? s.rows.filter(r => r.player.Role === 'Tank') : s.rows);
+  return `<div class="statGrid">${GRID_STATS.map(([stat, label]) => {
+    const pool = poolFor(stat);
+    const main = pool.length ? rateAverage(usableRows(pool), stat) : null;
+    const perGame = pool.length ? average(pool.map(r => Number(r.player[stat]) || 0)) : null;
+    const per10Avg = pool.length ? rateAverage(pool.filter(r => r.match.DurationSeconds), stat) : null;
+    const second = view.rateMode === 'match'
+      ? (per10Avg === null ? '' : `${formatStat(stat, per10Avg)} per 10 min`)
+      : (perGame === null ? '' : `${formatStat(stat, perGame)} a game`);
+    const note = stat === 'Healing' ? 'support games' : stat === 'Mitigated' ? 'tank games' : '';
+    return `<div class="statCell"${note ? ` title="From ${note} only"` : ""}>
+        <span class="label">${escapeHtml(label)} <span class="unit">${escapeHtml(statUnit(stat))}</span></span>
+        <b>${main === null ? '&mdash;' : formatStat(stat, main)}</b>
+        <span class="sub">${main === null ? (note ? `no ${note} here` : '') : escapeHtml(second)}</span>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+// A latest game: hero, score, when and how long, the headline number, and any
+// MVP / playstyle tag, with the result as a coloured edge and a badge.
+function recentGame(r) {
+  const p = r.player, m = r.match;
+  const won = didWin(m.Outcome, p.Team);
+  const awards = matchAwards(m);
+  const style = gamePlaystyle(p, m.DurationSeconds);
+  const tags = [
+    ...(awards.mvp === p.Slot ? ['<span class="tag mvp">MVP</span>'] : []),
+    ...(style ? [`<span class="tag style" title="${escapeHtml(style.profile)}">${escapeHtml(style.name)}</span>`] : []),
+  ];
+  const headline = Number(p.Healing) > Number(p.Damage) ? `${round(Number(p.Healing))} healing` : `${round(Number(p.Damage) || 0)} damage`;
+  const when = new Date(m.Timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return `<button class="recentGame ${won === null ? 'unknown' : won ? 'win' : 'loss'}" type="button" data-match="${escapeHtml(m.Id)}">
+      ${heroPortrait(p.Hero, 40)}
+      <span class="rgMain">
+        <span class="rgScore">${p.Elims}<i>/</i>${p.Assists}<i>/</i>${p.Deaths}</span>
+        <span class="sub">${escapeHtml(p.Hero)} · ${escapeHtml(when)}${m.DurationSeconds ? ` · ${formatDuration(m.DurationSeconds)}` : ''}</span>
+      </span>
+      <span class="rgSide">
+        <span class="rgHeadline">${headline}</span>
+        ${tags.length ? `<span class="rgTags">${tags.join('')}</span>` : ''}
+      </span>
+      ${outcomeBadge(m.Outcome, p.Team)}
+    </button>`;
 }

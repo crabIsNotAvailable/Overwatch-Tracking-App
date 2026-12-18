@@ -839,3 +839,32 @@ nav button { font-size: 21px; padding-top: 7px; padding-bottom: 7px; }
 .mapTile.hasImg, .mapTile.hasImg:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.45); border-radius: 6px; }
 .mapTile.hasImg:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.55); }
 .mapTile.hasImg::after { box-shadow: none; clip-path: inset(0.5px round 6px); }
+
+/* Map panel: six stats as a 3x2 grid of small tinted cells. */
+.statGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.statCell { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: var(--radius-inner); background: var(--surface-hover); min-width: 0; }
+.statCell .label { color: var(--ink-muted); font-size: 12px; }
+.statCell b { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.02em; font-size: 30px; line-height: 1.05; }
+.statCell .sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Latest games on a map: little match cards with a result edge. */
+.recentGames { display: flex; flex-direction: column; gap: 8px; }
+.recentGame {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  width: 100%; padding: 8px 12px 8px 14px; border: none; border-radius: var(--radius-inner);
+  background: var(--surface-hover); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.recentGame::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--baseline); }
+.recentGame.win::before { background: var(--good); }
+.recentGame.loss::before { background: var(--critical); }
+.recentGame:hover { background: var(--highlight); }
+.rgMain { display: flex; flex-direction: column; min-width: 0; }
+.rgScore { font-family: var(--font-display); font-size: 24px; line-height: 1.05; letter-spacing: 0.02em; }
+.rgScore i { font-style: normal; color: var(--ink-muted); margin: 0 3px; font-size: 18px; }
+.rgMain .sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rgSide { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rgHeadline { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.rgTags { display: flex; gap: 4px; }
+.rgTags .tag { font-size: 11px; }
+.rgTags .tag.mvp { font-size: 14px; }
