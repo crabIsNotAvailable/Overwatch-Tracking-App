@@ -878,3 +878,5 @@ nav button { font-size: 21px; padding-top: 7px; padding-bottom: 7px; }
 .hmVol b, .rgVolume b { color: var(--ink); font-weight: 600; }
 .rgVolume .zero { opacity: 0.5; }
 .detailTitle .unit { font-family: var(--font-sans); font-size: 12px; color: var(--ink-muted); letter-spacing: 0; text-transform: none; margin-left: 4px; }
+.gateLogo { display: block; width: 96px; height: 96px; margin: 0 auto 14px; }
+.gateCard h1 { line-height: 1; margin-bottom: 12px; }
