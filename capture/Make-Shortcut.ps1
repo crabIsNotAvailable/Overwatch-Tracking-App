@@ -23,8 +23,10 @@ foreach ($dir in $places) {
     $lnk.TargetPath = $launcher
     $lnk.WorkingDirectory = $root
     $lnk.Description = 'Start the Overwatch match tracker'
-    # A camera icon from Windows' own icon set.
-    $lnk.IconLocation = "$env:SystemRoot\System32\imageres.dll,68"
+    # The tracker's own icon (assets\app\tracker.ico, made from the logo with
+    # its baked-in checkerboard background removed); Windows' camera if missing.
+    $icon = Join-Path $root 'assets\app\tracker.ico'
+    $lnk.IconLocation = if (Test-Path $icon) { "$icon,0" } else { "$env:SystemRoot\System32\imageres.dll,68" }
     $lnk.Save()
     Write-Host "  shortcut: $path"
 }
