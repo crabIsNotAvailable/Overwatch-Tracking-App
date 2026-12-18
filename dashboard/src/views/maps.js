@@ -137,12 +137,17 @@ function heroStatLine(h) {
   return `<span class="heroMapStats"><span class="hmKda">${kda}</span><span class="hmVol">${vol}</span></span>`;
 }
 
-// Damage, healing and mitigation of one game, zeros shown as a dash.
+// The numbers that are the role's job, for one game: damage for everyone,
+// plus healing for a support or mitigation for a tank.
+const ROLE_VOLUME = {
+  DPS: [['Damage', 'dmg']],
+  Support: [['Damage', 'dmg'], ['Healing', 'heal']],
+  Tank: [['Damage', 'dmg'], ['Mitigated', 'mit']],
+};
 function volumeLine(p) {
-  return [['Damage', 'dmg'], ['Healing', 'heal'], ['Mitigated', 'mit']].map(([stat, label]) => {
-    const n = Number(p[stat]) || 0;
-    return `<span class="${n ? '' : 'zero'}"><b>${n ? round(n) : '&mdash;'}</b> ${label}</span>`;
-  }).join('');
+  const role = ROLE_VOLUME[p.Role] ? p.Role : (getHeroRole(p.Hero) || 'DPS');
+  return (ROLE_VOLUME[role] || ROLE_VOLUME.DPS).map(([stat, label]) =>
+    `<span><b>${round(Number(p[stat]) || 0)}</b> ${label}</span>`).join('');
 }
 
 // Six stats in a 3x2 grid: the number in the chosen unit, and underneath the
