@@ -16,7 +16,7 @@
 # reliable sample, and heroes you play often build up several.
 #
 # Heroes only your teammates play can't be labelled this way. For those,
-# correct the hero once in the dashboard and Apply-Corrections.ps1 saves the
+# correct the hero once in the dashboard and the next database pull saves the
 # crop here too.
 #
 # Options:

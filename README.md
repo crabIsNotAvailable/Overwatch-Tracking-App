@@ -17,15 +17,17 @@ cd "C:\Users\Martin\Documents\ow-tracking-app\ow-tracking-app"
 **Everyday**
 
 ```powershell
-# Start the tracker and leave it open while you play. Catches up on anything
-# missed since last time, then logs each new screenshot as you take it.
+# Start the tracker and leave it open while you play. It first pulls any edits
+# made on the website, catches up on anything missed since last time, then logs
+# each new screenshot as you take it and uploads it to the database.
 powershell -ExecutionPolicy Bypass -File "capture\Track-Match.ps1"
 
-# Open the dashboard. Opening index.html straight from disk no longer works
-# since the move to Vite; it has to be served. First time only: npm install.
+# Open the dashboard and sign in with Google. First time only: npm install.
 cd dashboard
 npm run dev          # http://localhost:5173, reloads as files change
 ```
+
+Edits on the website save to the database straight away — there is no corrections file or apply step any more. See *The database* below.
 
 Other dashboard commands, also from `dashboard\`: `npm run build` writes the site to `dashboard\dist\`, and `npm run preview` serves that build at http://localhost:4173. Screenshots stay in `screenshots\` and are served to both by a small middleware in `vite.config.js`; they are not copied into the build. A terminal opened before Node was installed won't find `npm` until it is reopened. If PowerShell says *npm.ps1 cannot be loaded because running scripts is disabled*, type `npm.cmd` instead of `npm` (e.g. `npm.cmd run dev`), or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
 
@@ -35,12 +37,14 @@ Other dashboard commands, also from `dashboard\`: `npm run build` writes the sit
 # Read any matches captured while the tracker wasn't running.
 powershell -ExecutionPolicy Bypass -File "capture\Scan-Screenshots.ps1"
 
-# Write the dashboard's "Download corrections" file back into your data,
-# and teach the name matcher.
-powershell -ExecutionPolicy Bypass -File "capture\Apply-Corrections.ps1"
-
-# Re-read every screenshot with the corrected names now in the roster.
+# Re-read every screenshot with the corrected names now in the roster. Safe:
+# anything you set on the website is kept.
 powershell -ExecutionPolicy Bypass -File "capture\Scan-Screenshots.ps1" -All
+
+# Move matches between the local log and the database by hand. The scripts
+# above already do this; these are for when you want it without a scan.
+& "C:\Program Files\nodejs\node.exe" capture\firebase\sync.mjs pull
+& "C:\Program Files\nodejs\node.exe" capture\firebase\sync.mjs push --all
 ```
 
 **Occasional**
@@ -119,13 +123,13 @@ Leave that window open while you play. It prints `Overwatch match tracker runnin
      CrabisBad on Emre: 14/0/2, 4714 dmg
 ```
 
-Catching the fading VICTORY!/DEFEAT! banner is helpful but no longer required — see *How the outcome is worked out* below. The scoreboard is located in each screenshot from its own edges, so there is nothing to calibrate and other resolutions work without changes.
+**Take the screenshot while the VICTORY / DEFEAT banner is still showing** behind the table — it is the only thing on the scoreboard that says who won. Without it the match logs as Unknown and you set it on the website; see *How the outcome is worked out* below. The scoreboard is located in each screenshot from its own edges, so there is nothing to calibrate.
 
-**5. Open the dashboard** — double-click `dashboard/index.html`. It reads `dashboard/data.js`, rewritten after every capture, so just refresh after a session.
+**5. Open the dashboard** — from `dashboard\`, `npm run dev`, then sign in with Google. New matches appear on a refresh.
 
 ## The dashboard
 
-Two themes, switched with the round sun/moon button at the top right: **light** in white and blush pink, and **dark** in blue-black and violet. It follows your system setting until you pick one, then remembers the choice. Every colour lives in `dashboard/src/tokens.css`, and the charts read theirs from the same place through `src/chartTheme.js`, so the two can't drift apart. All text meets WCAG AA contrast in both, and the three chart series stay distinguishable for colour-blind readers. Each stat keeps its colour everywhere: elims and damage in the first series colour, assists and healing in the second, deaths in the third.
+Two themes, switched with the round sun/moon button at the top right: **light** after My Melody (soft baby-pink page, near-white cards, a rose accent) and **dark** after Kuromi (black page, violet cards, her pink skull as the accent). It follows your system setting until you pick one, then remembers the choice. Every colour lives in `dashboard/src/tokens.css`, and the charts read theirs from the same place through `src/chartTheme.js`, so the two can't drift apart. All text meets WCAG AA contrast in both, and the three chart series stay distinguishable for colour-blind readers. Each stat keeps its colour everywhere: elims and damage in the first series colour, assists and healing in the second, deaths in the third.
 
 **Overview** — one tracked player at a time. Matches, win rate, elims+assists per death, and damage, healing and deaths in whichever unit you pick; four charts of your form over time; and per-hero and per-map breakdowns with win rates.
 
@@ -175,17 +179,21 @@ So the dashboard flags what it wasn't sure about:
 |---|---|
 | Amber box around a number | There was a value on screen here but it couldn't be read. Not a zero — an unknown. |
 | Dashed box around a name | OCR wasn't confident. |
-| Green box | Your own correction. |
+| Green box | Set by hand. |
 
-Fix anything wrong, click **Download corrections**, then run:
+Fix anything wrong and it's saved — the header shows *Saving…* then *Saved*, or what went wrong. Nothing else to do.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "capture\Apply-Corrections.ps1"
-```
+The part that compounds happens the next time the tracker starts (or any scan or repair runs): it pulls your edits down and learns from two kinds. A corrected **name** goes into `data/roster.json` as confirmed, with the OCR text it replaced as an alias, so every future capture of that player is recognised. A corrected **hero** has that portrait saved as an in-game sample, so that hero is matched on it from then on. Across the five sample captures, names go from 13/50 correct on a cold start to 42/50 once corrected — and 42/46 ignoring the Cyrillic names, which need a language pack.
 
-It finds the downloaded file automatically (in your Downloads folder or in `data\`) and writes your edits into `data/matches.json`.
+### The database
 
-The part that compounds: a corrected name goes into `data/roster.json` as **confirmed**, and the OCR text it replaced is stored as an **alias**. Every future capture of that player is then recognised automatically. Across the five sample captures, names go from 13/50 correct on a cold start to 42/50 once corrected — and 42/46 ignoring the Cyrillic names, which need a language pack.
+The matches live in Firestore (Firebase project `ow-tracking-app`), so the dashboard can be used from anywhere and by more than one person, and an edit is saved the moment it's made. The old flow kept edits in the browser until they were downloaded and applied on the PC — and when the dashboard moved to a new address it lost 200 hand-set win/loss results that way (they were recovered from the old browser's storage).
+
+- **Who can see and edit** is set in `firestore.rules`, pasted into the Firebase console under Firestore Database → Rules: anyone signed in with Google can read; only the email addresses listed in `isEditor()` can edit. Add an address there and publish to give someone edit access. Nobody can create or delete matches from the website.
+- **The capture side** uploads with a service-account key at `secrets\firebase-service-account.json`, which is gitignored and must stay that way — it can write to the whole database. `capture\firebase\sync.mjs` does the moving: `pull` brings edits down into `data\matches.json` (keeping any match not yet uploaded), and `push` sends matches up, writing only the ones that changed. The free tier allows 20,000 writes a day, and a repair that pushes the whole log typically writes a handful.
+- **Your edits are never overwritten.** Every edit sets a flag on the field — `OutcomeConfirmed`, `DurationConfirmed`, `MapConfirmed`, and per player `StatsConfirmed`, `HeroConfirmed`, `NameConfirmed` — and `push` keeps the database's value for every flagged field, while still taking new readings for everything else. Checked end to end with a test match: a re-read that put the OCR values back left the website's win and death count in place and took its new elims count.
+- **Offline is fine.** A match that can't be uploaded stays in the local log, its id goes into `data\sync-pending.json`, and the next upload sends it.
+- **An account that can read but not edit** finds out on its first edit: the change is put back, the header says *View only*, and the fields switch off.
 
 ### Getting heroes right
 
@@ -199,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File "capture\Import-HeroSamples.ps1"
 
 This labels itself. The post-match panel prints *your own* hero as text, so for your row the answer is known independently of the portrait — one reliable sample per capture, no manual work. It also gave the only trustworthy labels available in bulk, which is what made it possible to tune the matcher against real data instead of a handful of hand-picked rows.
 
-Heroes only your teammates play can't be labelled that way. For those, correct the hero once in the dashboard: `Apply-Corrections.ps1` keeps the crop as a sample, and every later capture of that hero matches on it. Then:
+Heroes only your teammates play can't be labelled that way. For those, correct the hero once in the dashboard: the next database pull keeps that crop as a sample, and every later capture of that hero matches on it. Then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "capture\Repair-Heroes.ps1"
@@ -326,7 +334,10 @@ The PNGs in `assets/heroes/` are a separate thing and stay put — those are the
 - `data/matches.json`, `data/roster.json` — your data. `data/scan-index.json` remembers which screenshots held no scoreboard.
 - `screenshots/` — a copy of every screenshot processed, kept so misreads can be checked later.
 - `OW-2d-portraits/` — source hero art; `dashboard/public/portraits/` holds the subset actually used.
-- `dashboard/` — the Vite app. `src/` is the code (`tokens.css` and `chartTheme.js` hold the two themes); `public/` holds the files the capture scripts generate (`data.js`, `portraits.js`, `portraits/`), which load as plain scripts before the app.
+- `dashboard/` — the Vite app. `src/` is the code: `db.js` signs in, loads the matches from the database and saves edits; `tokens.css` and `chartTheme.js` hold the two themes. `public/` holds the hero portraits the capture scripts generate (`portraits.js`, `portraits/`).
+- `capture/firebase/sync.mjs` — moves matches between `data/matches.json` and the database (its own small npm project; `npm install` there once).
+- `firestore.rules` — who can read and edit, to paste into the Firebase console.
+- `secrets/` — the service-account key for uploads. Gitignored; never commit it.
 
 ### Nothing is calibrated to fixed pixel positions
 
@@ -380,9 +391,9 @@ The same rule sorts out the player's *title*, printed under their name in Title 
 
 ### How the outcome is worked out
 
-The VICTORY!/DEFEAT! banner is drawn *behind* the table, so only the slice crossing the gap between the two teams shows, in dark gold or dark red on near-black. Its brightness barely differs from the background, and even after isolating the letters the engine spells VICTORY as `VILIUffJ`.
+The VICTORY/DEFEAT banner is drawn *behind* the table, and the clean view of it is the gap between the two teams: VICTORY in dark olive-gold, DEFEAT in dark red. The reader measures what share of that strip (from just right of `VS` to the table's edge) is each colour. When a banner is there it isn't close — over 586 captures a VICTORY covered **29–35%** of the strip in gold, and with no banner the gold share was **0–5%**, nothing in between. DEFEAT is thinner lettering: 0.3–6% red and no gold. A heavier red is a wash, not lettering — one banner style tints the whole gap red even on a win.
 
-Its colour, though, is unmistakable: the gap measured 7666 red pixels against 24 gold on a defeat, and 1091 gold against 414 red on a victory. So the outcome is classified by colour, with OCR as a fallback. If the banner has already faded the match logs as Unknown, and you can set it in the Matches tab.
+It **doesn't guess** when there's no banner, which is about half of all screenshots (taken before it appears or after it fades); there is nothing else on the scoreboard that says who won. Those log as **Unknown**, to set on the website in one click. The previous reader did guess, and got it badly wrong: its strip clipped a few pixel rows of the red enemy team, which it took for DEFEAT, and its gold test rejected any pixel whose green edged above red — every pixel of that olive gold. Of 194 matches set to a win by hand it called 165 losses. The new one agreed with all 280 unchecked results where a banner shows, and contradicted only three hand-set results — each one where the banner on screen disagrees with the hand-set value (DEFEAT on two recorded wins, 22 Aug 17:18 and 4 Sep 20:51; VICTORY on a recorded loss, 4 Sep 19:15).
 
 ## Checking accuracy after changes
 
@@ -396,7 +407,8 @@ Current scores across the five sample captures (300 stat values, 50 players). Tw
 
 | Field | Cold start | After names corrected once |
 |---|---|---|
-| Map, match length, outcome, team, role | **100%** | 100% |
+| Map, match length, team, role | **100%** | 100% |
+| Outcome | **4/5** — the fifth has no banner on screen and reads Unknown, rather than a guess | same |
 | Elims, assists, deaths, damage, healing, mitigated | **50/50** each | same |
 | *All stats* | ***300/300*** (was 296/300 with OCR) | same |
 | Hero | 21/25 | 21/25 |
@@ -413,4 +425,5 @@ Five captures is a small sample for stats; the held-out measurement over 17,400 
 - **Close perk tooltips before taking the screenshot.** A tooltip left open over the table hides whatever is under it; those cells are flagged as unread rather than guessed, but they can only be filled in by hand.
 - **The stat templates were built from 2560×1440 captures.** Glyphs are resampled by height so other resolutions should work, but that is untested; `Build-DigitTemplates.ps1` rebuilds them from whatever you have logged.
 - **Per-10-minute figures use the in-HUD match clock**, which is a good rate comparison rather than an exact stat. Matches where the clock couldn't be read are excluded from those rates rather than skewing them.
-- **Corrections live in your browser** until you download them and run `Apply-Corrections.ps1`. They're per-device until then.
+- **Win/loss needs the banner on screen.** Screenshots taken after it fades log as Unknown. Results stored before the reader was fixed (18 Dec 2026) are the old reader's guesses wherever no banner shows — 97 losses and 8 wins among matches nobody has checked — and were deliberately left as they are, to correct on the website as you come across them.
+- **Screenshots aren't online.** The dashboard shows a match's screenshot only when run locally (`npm run dev`), from `screenshots\`.

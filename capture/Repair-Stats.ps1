@@ -11,7 +11,7 @@
 # "Scan-Screenshots.ps1 -All" because a full re-read would re-derive player
 # names too, and those have been corrected by hand.
 #
-# A stat you typed in the dashboard is never touched (Apply-Corrections.ps1
+# A stat you typed in the dashboard is never touched (the dashboard
 # records them as StatsConfirmed).
 #
 # One exception to "stats only": a match whose scoreboard has a different
@@ -29,6 +29,10 @@ param()
 
 . "$PSScriptRoot\config.ps1"
 . "$PSScriptRoot\MatchLog.ps1"
+
+# Start from the database's copy, so this never works from - or overwrites -
+# an older version of edits made in the dashboard.
+Sync-FromDatabase -MatchesPath $MatchesJsonPath -RosterPath $RosterJsonPath -TrackedPlayers $TrackedPlayers -TrackedAliases $TrackedPlayerAliases
 
 $templates = Import-DigitTemplates
 if (-not $templates) { throw "assets\digit-templates.json is missing. Run capture\Build-DigitTemplates.ps1 first." }

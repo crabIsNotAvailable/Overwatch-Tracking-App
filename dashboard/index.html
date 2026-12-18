@@ -32,19 +32,24 @@
     <button data-tab="matches">Matches</button>
     <button data-tab="everyone">Everyone seen</button>
   </nav>
+  <div class="account">
+    <span class="saveStatus" id="saveStatus" role="status" aria-live="polite"></span>
+    <span class="sub" id="userEmail"></span>
+    <button class="ghost small" id="signOutBtn" type="button">Sign out</button>
+  </div>
   <button class="iconBtn" id="themeToggle" type="button" aria-label="Switch theme">
     <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
     <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   </button>
 </header>
 
-<div class="saveBar" id="saveBar" hidden>
-  <strong id="saveCount"></strong>
-  <span class="sub">Saved in this browser. Download them and run
-    <code>capture\Apply-Corrections.ps1</code> to write them into your data and teach the
-    name matcher.</span>
-  <button class="primary" id="downloadBtn">Download corrections</button>
-  <button class="ghost" id="discardBtn">Discard</button>
+<!-- Shown until you're signed in and the matches have loaded. -->
+<div class="gate" id="gate">
+  <div class="gateCard">
+    <h1>Overwatch Match Tracker</h1>
+    <p class="sub" id="gateMessage">Loading…</p>
+    <button class="primary" id="signInBtn" type="button">Sign in with Google</button>
+  </div>
 </div>
 
 <!-- ============ OVERVIEW: one tracked player at a time ============ -->
@@ -97,12 +102,10 @@
   </div>
 </section>
 
-<!-- Written by the capture scripts into public/ and loaded as plain scripts,
-     not bundled: they are regenerated after every capture, and a refresh has
-     to pick that up without a rebuild. They define OW_DATA, OW_ROSTER,
-     OW_TRACKED_PLAYERS, OW_OWNER and OW_PORTRAITS. -->
-<script src="data.js"></script>
-<!-- Written by capture\Import-Portraits.ps1; the dashboard works without it. -->
+<!-- The matches come from the database (src/db.js). Only the hero portrait
+     manifest is still a plain script, written into public/ by
+     capture\Import-Portraits.ps1; it defines OW_PORTRAITS, and the dashboard
+     works without it. -->
 <script src="portraits.js"></script>
 <script type="module" src="/src/main.js"></script>
 </body>

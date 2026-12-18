@@ -19,65 +19,80 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Reference: #FFFFFF #FEF1F0 #FDE1DE #F4BCB6 #F2A6A1 */
-  --plane:          #fef1f0;
-  --surface:        #ffffff;
-  --surface-hover:  #fff7f6;
-  --highlight:      #fde1de;   /* selected row, active list item */
-  --border:         rgba(242, 166, 161, 0.30);
-  --grid:           #f9e4e2;
-  --baseline:       #f4bcb6;
-  --shadow:         0 1px 2px rgba(150, 60, 70, 0.04), 0 10px 30px -12px rgba(190, 90, 100, 0.14);
+  /* "My Melody": soft baby pink with plenty of near-white, and a rose accent
+     like her flower. How it got here: the first palette (#FEF1F0 ...
+     #F2A6A1) leaned salmon and its white cards were bright on the eyes; the
+     second (Pink Champagne #FFC2D1 under Lavender Blush #FFE5EC) was a
+     true pink but too hot at 100% saturation. This page is the same hue at
+     65%. Inks are deeper steps of that hue; minimums are across page, card,
+     hover and highlight. */
+  --plane:          #f4cbd7;
+  --surface:        #fff1f5;   /* 1.33:1 against the page */
+  --surface-hover:  #fbe1e9;
+  --highlight:      #f1bccb;   /* selected row, active list item; 1.50:1 on the card */
+  --border:         rgba(214, 120, 150, 0.26);
+  --grid:           #f6d6df;
+  --baseline:       #e7a3b8;
+  --shadow:         0 1px 2px rgba(150, 40, 80, 0.05), 0 10px 30px -14px rgba(190, 80, 120, 0.16);
 
-  --ink:            #2a1d22;   /* 16.2:1 on white */
-  --ink-2:          #5e474d;   /*  8.5:1 on white, 6.8:1 on highlight */
-  --ink-muted:      #7d5f65;   /*  5.7:1 on white, 4.6:1 on highlight */
+  --ink:            #2b1a23;   /* 10.0:1 minimum */
+  --ink-2:          #5c4150;   /*  5.5:1 minimum */
+  --ink-muted:      #674755;   /*  4.9:1 minimum */
 
-  --accent:         #b8385a;   /* 5.6:1 on white; white on it 5.6:1 */
+  --accent:         #8e2c55;   /* 4.8:1 minimum as text; white on it 8.0:1 */
   --accent-ink:     #ffffff;
-  --accent-soft:    #fde1de;
-  --enemy-mark:     #d9c2c5;
+  --accent-soft:    #f1bccb;
+  --enemy-mark:     #e3b0c0;
 
-  /* Chart series: rose / amber / blue. Worst colour-blind pair dE 10.8,
-     worst normal-vision pair dE 16.7, all >= 3:1 on white and on the plane. */
-  --series-1:       #d0436a;
-  --series-2:       #c77a12;
-  --series-3:       #1f7cb0;
-  --chart-grid:     #f6e2e0;
+  /* Chart series: rose / dark gold / blue. Validated against both the page
+     and the card: worst colour-blind
+     pair dE 9.1, worst normal-vision pair dE 20.9, all >= 3:1. Simply
+     deepening the old rose and amber pulled
+     them to dE 14.9 apart, so rose leans magenta and amber leans gold. */
+  --series-1:       #c0306a;
+  --series-2:       #8a6a00;
+  --series-3:       #1d6aa0;
+  --chart-grid:     #f6d6df;
 
-  --good:           #1e7a3c;   /* 5.4:1 */
-  --critical:       #b42335;   /* 6.5:1 */
+  --good:           #145c2b;   /* 4.9:1 minimum */
+  --critical:       #9c1d2e;   /* 4.9:1 minimum */
   --warning:        #c98a00;
-  --warning-ink:    #8a5a00;   /* 5.9:1 */
+  --warning-ink:    #6e4700;   /* 5.0:1 minimum */
 
   /* Tooltips invert, so they read as a label floating over the chart rather
      than another card. */
-  --tooltip-bg:        #2a1d22;
+  --tooltip-bg:        #2b1a23;
   --tooltip-ink:       #ffffff;
-  --tooltip-ink-muted: #e9cfcc;
+  --tooltip-ink-muted: #f3cdd8;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Reference: #1F2332 #322D42 #4B3A74 #B7A3CB #C4C4C4 */
-  --plane:          #1f2332;
-  --surface:        #282839;
-  --surface-hover:  #2e2c40;
+  /* Reference: #1F2332 #322D42 #4B3A74 #B7A3CB #C4C4C4.
+     The page is near-black and the cards a clear blue-violet (hue 256,
+     42% saturation). The first version used the reference's blue-black page
+     under desaturated grey-violet cards, and against the blue the cards read
+     warm - "kind of reddish". */
+  --plane:          #0a0810;
+  --surface:        #271c45;   /* 1.27:1 against the page */
+  --surface-hover:  #2e2252;
   --highlight:      #4b3a74;
-  --border:         rgba(183, 163, 203, 0.12);
+  --border:         rgba(183, 163, 203, 0.14);
   --grid:           rgba(183, 163, 203, 0.09);
-  --baseline:       #433d58;
+  --baseline:       #43356a;
   --shadow:         none;
 
-  --ink:            #f1edf7;   /* 12.6:1 on the card */
-  --ink-2:          #c4c4c4;   /*  8.3:1 */
-  --ink-muted:      #9c96ae;   /*  5.1:1 on the card, 4.7:1 on #322d42 */
+  --ink:            #f1edf7;   /* 13.6:1 on the card */
+  --ink-2:          #c4c4c4;   /*  9.0:1 */
+  --ink-muted:      #9c96ae;   /*  5.5:1 on the card, 5.0:1 on hover */
 
-  --accent:         #b7a3cb;   /* 6.3:1 as text on the card */
-  --accent-ink:     #1f2332;   /* 6.8:1 on the accent */
+  /* "Kuromi": black and violet, with the pink of her skull as the one
+     accent - active buttons, the selected tab, links. */
+  --accent:         #f2a7c8;   /* 8.3:1 as text on the card */
+  --accent-ink:     #0a0810;   /* 10.6:1 on the accent */
   --accent-soft:    #4b3a74;
-  --enemy-mark:     #5e5873;
+  --enemy-mark:     #5a4d80;
 
   /* Lavender / amber / teal, stepped into the dark lightness band. Worst
      colour-blind pair dE 11.6, worst normal-vision pair dE 18.7. */
@@ -86,13 +101,13 @@
   --series-3:       #2fa38f;
   --chart-grid:     rgba(183, 163, 203, 0.08);
 
-  --good:           #4cc38a;   /* 6.6:1 */
-  --critical:       #f2777f;   /* 5.3:1 */
+  --good:           #4cc38a;   /* 7.1:1 */
+  --critical:       #f2777f;   /* 5.8:1 */
   --warning:        #e7b552;
-  --warning-ink:    #e7b552;   /* 7.7:1 */
+  --warning-ink:    #e7b552;   /* 8.3:1 */
 
   --tooltip-bg:        #ece6f5;
-  --tooltip-ink:       #1f2332;
+  --tooltip-ink:       #0a0810;
   --tooltip-ink-muted: #4f4866;
 }
 

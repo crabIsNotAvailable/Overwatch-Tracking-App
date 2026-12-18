@@ -35,38 +35,147 @@ function Export-MatchLog {
     ConvertTo-Json -InputObject @($Matches) -Depth 8 | Set-Content -Path $Path -Encoding UTF8
 }
 
+# ---------------------------------------------------------------------------
+# The database (Firestore)
+# ---------------------------------------------------------------------------
+
+# The dashboard reads from and writes to Firestore; capture\firebase\sync.mjs
+# moves matches between it and data\matches.json. See that file for the rules
+# - the short version is that pull brings your dashboard edits down, and push
+# never overwrites a field you set by hand.
+$script:SyncScript   = Join-Path $PSScriptRoot 'firebase\sync.mjs'
+$script:SyncPending  = Join-Path (Split-Path $PSScriptRoot -Parent) 'data\sync-pending.json'
+$script:NodeExe      = 'C:\Program Files\nodejs\node.exe'
+
+function Invoke-Sync {
+    param([string[]]$Arguments)
+    if (-not (Test-Path $script:NodeExe)) { Write-Warning "Node isn't installed at $($script:NodeExe); the database was not updated."; return $false }
+    $output = & $script:NodeExe $script:SyncScript @Arguments 2>&1
+    # The Google auth library prints a deprecation notice on every run that
+    # firebase-admin triggers, not this code; it says nothing about the sync.
+    foreach ($line in $output) {
+        if ("$line" -match "credentials. option is deprecated") { continue }
+        Write-Host "  [database] $line" -ForegroundColor DarkGray
+    }
+    $LASTEXITCODE -eq 0
+}
+
+function Sync-FromDatabase {
+    <#
+      .SYNOPSIS
+      Brings edits made in the dashboard down into data\matches.json, and learns
+      from the names and heroes corrected there.
+
+      .DESCRIPTION
+      Run at the start of anything that re-reads screenshots, so it works from
+      your edits rather than overwriting them. Two corrections also teach the
+      reader, so the same mistake isn't made on the next capture:
+
+        - a corrected name becomes a confirmed roster name, with the raw OCR
+          text as its alias;
+        - a corrected hero has that row's portrait saved as an in-game sample
+          for the hero - which is what fixed Ana/Baptiste, Juno/Jetpack Cat and
+          Domina, because a scoreboard tile matches another crop of itself far
+          better than it matches the hero's artwork.
+    #>
+    param(
+        [string]$MatchesPath, [string]$RosterPath, [string[]]$TrackedPlayers, $TrackedAliases,
+        [string]$HeroSamplesPath = $HeroSamplesPath, [string]$ScreenshotsDir = $ScreenshotsDir
+    )
+
+    $before = @{}
+    foreach ($m in @(Import-MatchLog -Path $MatchesPath)) {
+        foreach ($p in $m.Players) { $before["$($m.Id)|$($p.Slot)"] = [PSCustomObject]@{ Name = $p.Name; Hero = $p.Hero } }
+    }
+    if (-not (Invoke-Sync -Arguments @('pull'))) {
+        Write-Warning "Couldn't reach the database; carrying on with the local copy."
+        return
+    }
+
+    $names = @(); $heroes = @()
+    foreach ($m in @(Import-MatchLog -Path $MatchesPath)) {
+        foreach ($p in $m.Players) {
+            $was = $before["$($m.Id)|$($p.Slot)"]
+            if ($p.NameConfirmed -and $p.NameRaw -and (-not $was -or $was.Name -ne $p.Name)) {
+                $names += [PSCustomObject]@{ Name = $p.Name; Alias = (ConvertTo-BattleTag $p.NameRaw) }
+            }
+            if ($p.HeroConfirmed -and $p.Hero -and $p.Hero -ne 'Unknown' -and $was -and $was.Hero -ne $p.Hero) {
+                $heroes += [PSCustomObject]@{ Match = $m; Slot = $p.Slot; Hero = $p.Hero }
+            }
+        }
+    }
+
+    if ($names.Count) {
+        $roster = Import-Roster -Path $RosterPath -TrackedPlayers $TrackedPlayers -TrackedAliases $TrackedAliases
+        foreach ($n in $names) { Add-ConfirmedName -Roster $roster -Name $n.Name -Alias $n.Alias }
+        Export-Roster -Roster $roster -Path $RosterPath
+        Write-Host "  [database] learned $($names.Count) corrected name(s) from the dashboard" -ForegroundColor DarkGray
+    }
+
+    $saved = 0
+    foreach ($h in $heroes) {
+        $path = Join-Path $ScreenshotsDir $h.Match.Screenshot
+        if (-not (Test-Path $path)) { continue }
+        $folder = Join-Path $HeroSamplesPath ($h.Hero.Replace(': ', '-').Replace(' ', '_'))
+        # A handful is all it takes - a tile matches another crop of itself at
+        # a distance of ~0.002 - so cap them rather than keeping a copy of
+        # every row ever corrected.
+        if ((Test-Path $folder) -and @(Get-ChildItem $folder -Filter *.png).Count -ge 8) { continue }
+        $bitmap = Get-BitmapFromFile -Path $path
+        try {
+            $layout = Find-ScoreboardLayout -Bitmap $bitmap
+            if (-not $layout -or $layout.Rows.Count -lt $h.Slot) { continue }
+            New-Item -ItemType Directory -Force -Path $folder | Out-Null
+            $target = Join-Path $folder ("{0}-slot{1}.png" -f [System.IO.Path]::GetFileNameWithoutExtension($h.Match.Screenshot), $h.Slot)
+            Save-PortraitCrop -Bitmap $bitmap -Rect $layout.Rows[$h.Slot - 1].Portrait -Path $target
+            $saved++
+        }
+        finally { $bitmap.Dispose() }
+    }
+    if ($saved) { Write-Host "  [database] saved $saved hero sample(s) from heroes corrected in the dashboard" -ForegroundColor DarkGray }
+}
+
 function Export-DashboardData {
     <#
       .SYNOPSIS
-      Writes dashboard/data.js, which is just the match log plus the roster as
-      JavaScript literals.
+      Sends matches to the database the dashboard reads. With -Ids, only those
+      matches; otherwise the whole log (only matches that changed are written).
 
       .DESCRIPTION
-      The dashboard is opened straight off disk by double-clicking, and
-      browsers refuse to fetch() a local JSON file from a file:// page, so the
-      data is delivered as a script instead.
+      Kept under its old name because every script that changes data already
+      ends by calling it. It used to write dashboard\data.js; the dashboard now
+      reads Firestore instead.
+
+      A failed upload - offline, say - is not an error for the capture: the
+      match is safe in the local log, its id goes into data\sync-pending.json,
+      and the next push sends it along with whatever is new.
     #>
     param(
         [array]$Matches,
         [hashtable]$Roster,
         [string[]]$TrackedPlayers,
         [string]$OwnerPlayer,
-        [string]$Path
+        [string]$Path,
+        [string[]]$Ids
     )
 
-    $rosterOut = @($Roster.Values | Sort-Object Name | ForEach-Object {
-        [PSCustomObject]@{ Name = $_.Name; Confirmed = $_.Confirmed; Tracked = $_.Tracked; Sightings = $_.Sightings }
-    })
+    # Who is tracked and who "me" is, for the database's meta/config document.
+    $meta = Join-Path (Split-Path $PSScriptRoot -Parent) 'data\dashboard-meta.json'
+    [PSCustomObject]@{ TrackedPlayers = @($TrackedPlayers); OwnerPlayer = $OwnerPlayer } |
+        ConvertTo-Json | Set-Content -Path $meta -Encoding UTF8
 
-    $lines = @(
-        "// Generated by the capture scripts - do not edit by hand.",
-        "// Regenerated after every capture; refresh the dashboard to pick up changes.",
-        "const OW_DATA = $(ConvertTo-Json -InputObject @($Matches) -Depth 8);",
-        "const OW_ROSTER = $(ConvertTo-Json -InputObject $rosterOut -Depth 4);",
-        "const OW_TRACKED_PLAYERS = $(ConvertTo-Json -InputObject @($TrackedPlayers));",
-        "const OW_OWNER = $(ConvertTo-Json -InputObject $OwnerPlayer);"
-    )
-    $lines -join "`n" | Set-Content -Path $Path -Encoding UTF8
+    $pending = @()
+    if (Test-Path $script:SyncPending) { $pending = @(Get-Content $script:SyncPending -Raw | ConvertFrom-Json) }
+    $arguments = if ($Ids) { @('push') + @(@($Ids) + $pending | Select-Object -Unique) } else { @('push', '--all') }
+
+    if (Invoke-Sync -Arguments $arguments) {
+        if (Test-Path $script:SyncPending) { Remove-Item $script:SyncPending }
+    }
+    else {
+        $waiting = if ($Ids) { @(@($Ids) + $pending | Select-Object -Unique) } else { @($Matches | ForEach-Object { $_.Id }) }
+        ConvertTo-Json -InputObject @($waiting) | Set-Content -Path $script:SyncPending -Encoding UTF8
+        Write-Warning "Couldn't reach the database; $($waiting.Count) match(es) will be sent with the next upload."
+    }
 }
 
 function Invoke-ProcessScreenshot {
@@ -127,6 +236,12 @@ function Merge-MatchIntoLog {
     if ($previous -and $previous.DurationConfirmed) {
         $Match.DurationSeconds = [int]$previous.DurationSeconds
         $Match | Add-Member -NotePropertyName DurationConfirmed -NotePropertyValue $true -Force
+    }
+    # A win/loss you set: the banner the reader goes by is often already gone,
+    # or hidden in ranked, and 129 hand-set results were once lost this way.
+    if ($previous -and $previous.OutcomeConfirmed) {
+        $Match.Outcome = $previous.Outcome
+        $Match | Add-Member -NotePropertyName OutcomeConfirmed -NotePropertyValue $true -Force
     }
     # Stats you typed, slot by slot - but only when the scoreboard still has
     # the same number of rows. A 6v6 match first logged as 5v5 had every row

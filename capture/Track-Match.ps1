@@ -37,6 +37,11 @@ function Wait-FileReady {
     return $false
 }
 
+# Edits made in the dashboard come down first: the hero library and roster
+# below then include any heroes and names you corrected there, and a re-read
+# never undoes your edits.
+Sync-FromDatabase -MatchesPath $MatchesJsonPath -RosterPath $RosterJsonPath -TrackedPlayers $TrackedPlayers -TrackedAliases $TrackedPlayerAliases
+
 Write-Host "Loading hero reference library from $HeroAssetsPath ..."
 $HeroLibrary = Initialize-HeroLibrary -HeroAssetsPath $HeroAssetsPath -HeroRoles $HeroRoles -HeroSamplesPath $HeroSamplesPath
 Write-Host "Loaded $($HeroLibrary.Count) hero portraits."
@@ -113,7 +118,7 @@ while ($true) {
         Export-MatchLog -Matches $allMatches -Path $MatchesJsonPath
         Export-Roster -Roster $Roster -Path $RosterJsonPath
         Export-DashboardData -Matches $allMatches -Roster $Roster -TrackedPlayers $TrackedPlayers `
-            -OwnerPlayer $OwnerPlayer -Path $DataJsPath
+            -OwnerPlayer $OwnerPlayer -Path $DataJsPath -Ids $match.Id
         & "$PSScriptRoot\Import-Portraits.ps1" -Quiet
 
         # Anything the reader wasn't sure about, so it can be fixed in the

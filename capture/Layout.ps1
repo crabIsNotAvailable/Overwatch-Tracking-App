@@ -140,6 +140,18 @@ function Find-ScoreboardLayout {
     $narrowRead = [Math]::Min(60 * $s, 0.9 * ($cols.Assists - $cols.Elims))
     $wideRead = [Math]::Min(116 * $s, 0.95 * ($cols.Healing - $cols.Damage))
 
+    # The strip the VICTORY/DEFEAT lettering crosses: the exact gap between
+    # the last ally row and the first enemy row, from just right of the "VS"
+    # label to the table's edge, which is where the lettering sits. The old
+    # OutcomeRect came from the team colour bands and clipped a few pixel rows
+    # of the red enemy team, which read as a DEFEAT banner.
+    $lastAlly = @($rows | Where-Object { $_.Team -eq 'Ally' })[-1]
+    $firstEnemy = @($rows | Where-Object { $_.Team -eq 'Enemy' })[0]
+    $gapTop = [int]($lastAlly.CenterY + $lastAlly.RowHeight / 2) + 4
+    $gapBottom = [int]($firstEnemy.CenterY - $firstEnemy.RowHeight / 2) - 4
+    $bannerLeft = [int](($tableLeft + $tableRight) / 2 + 60 * $s)
+    $bannerRect = New-Rect $bannerLeft $gapTop ([int]$tableRight - $bannerLeft) ([Math]::Max(1, $gapBottom - $gapTop))
+
     [PSCustomObject]@{
         TeamSize    = @($teams[0]).Count
         ColumnSource= $columnSource
@@ -160,6 +172,7 @@ function Find-ScoreboardLayout {
         # than "TIME:4:09" and a snug box clipped the longer one.
         MapRect     = (New-CenteredRect ($imgW * 0.8066) ($imgH * 0.0417) ($imgW * 0.246) ($imgH * 0.035))
         ClockRect   = (New-Rect ([int]($imgW * 0.925)) ([int]($imgH * 0.0167)) ([int]($imgW * 0.072)) ([int]($imgH * 0.0444)))
+        BannerRect  = $bannerRect
         # The victory/defeat banner is drawn behind the table, so the only
         # part of it on show is the slice crossing the gap between the two
         # team blocks. Including any of the table itself just hands the OCR

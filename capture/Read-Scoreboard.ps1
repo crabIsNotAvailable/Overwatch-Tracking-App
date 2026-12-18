@@ -29,7 +29,7 @@ function Read-Scoreboard {
 
     $map = Resolve-CanonicalMapName (Get-TextFromRegion -Bitmap $Bitmap -Rect $layout.MapRect -Scale 3)
     $duration = Read-MatchClock -Bitmap $Bitmap -Rect $layout.ClockRect
-    $outcome = Read-Outcome -Bitmap $Bitmap -Rect $layout.OutcomeRect
+    $outcome = Read-Outcome -Bitmap $Bitmap -Rect $layout.BannerRect
 
     # Stats are read by recognising the digits directly (Digits.ps1). On 288
     # held-out captures it disagreed with the old OCR reading on 68 cells and
@@ -243,53 +243,39 @@ function Read-OwnHeroFromPanel {
 function Read-Outcome {
     <#
       .SYNOPSIS
-      Works out whether the match was won or lost from the VICTORY!/DEFEAT!
-      banner fading in behind the scoreboard.
+      Works out whether the match was won or lost from the VICTORY/DEFEAT
+      banner behind the scoreboard, or returns Unknown when no banner shows.
 
       .DESCRIPTION
-      The banner is drawn *behind* the table, so all that shows is the slice
-      crossing the gap between the two teams, in dark gold or dark red on
-      near-black. Two consequences:
+      The banner is drawn behind the table, so the only clean view of it is
+      the gap between the two teams. There, VICTORY is dark olive-gold and
+      DEFEAT dark red, and the measurement is simple: what share of that strip
+      is banner-coloured.
 
-      Reading the letters does not work. Their brightness barely differs from
-      the background, and even after isolating them by colour the engine spells
-      VICTORY as "VILIUffJ" - close enough to see by eye, nowhere near close
-      enough to match on.
+      It is not a close call when the banner is there. Over 586 captures a
+      VICTORY covered 29-35% of the strip in gold, and with no banner the gold
+      share was 0-5%, with nothing in between - so 15% is the line. DEFEAT is
+      thinner lettering, 0.3-6% red with no gold. A red share above that is
+      not lettering but a wash: one banner style tints the whole gap red even
+      on a win, while drawing huge pale VICTORY letters over the table itself.
 
-      Their colour, though, is unmistakable and opposite. On real captures the
-      gap measured 7666 red pixels against 24 gold for a defeat, and 1091 gold
-      against 414 red for a victory. So classify by colour and only bother
-      with OCR if the colours are inconclusive - which also makes the common
-      case free.
-
-      Requires a clear majority and a minimum amount of colour, so a capture
-      taken after the banner has faded reports Unknown rather than guessing
-      off whatever the map background happens to be tinted.
+      What it must not do is guess. About half of all screenshots are taken
+      before the banner appears or after it fades, and the scoreboard holds
+      nothing else that says who won. The previous version read those
+      anyway, and because its strip clipped the red enemy rows it called
+      almost all of them defeats: of 194 matches set to a win by hand it read
+      165 as losses. This version agreed with every one of 280 unchecked
+      results where a banner shows, and says Unknown - for you to set - when
+      none does.
     #>
     param([System.Drawing.Bitmap]$Bitmap, [System.Drawing.Rectangle]$Rect)
 
-    $counts = [OwImaging]::BannerColourCounts($Bitmap, $Rect)
-    $gold = $counts[0]; $red = $counts[1]
+    $counts = [OwDigits]::BannerCounts($Bitmap, $Rect)
+    $area = [Math]::Max(1, $Rect.Width * $Rect.Height)
+    $gold = 100.0 * $counts[0] / $area
+    $red = 100.0 * $counts[1] / $area
 
-    if (($gold + $red) -ge 150) {
-        if ($gold -gt $red * 1.5) { return "AllyWin" }
-        if ($red -gt $gold * 1.5) { return "EnemyWin" }
-    }
-
-    # Colours were inconclusive - fall back to trying to read the letters.
-    foreach ($mode in @('Gold', 'Red')) {
-        foreach ($cutoff in @(12, 20)) {
-            $prepped = [OwImaging]::ColourIsolate($Bitmap, $Rect, 3, $mode, $cutoff)
-            try {
-                $softwareBitmap = ConvertTo-SoftwareBitmap -Bitmap $prepped
-                $result = Wait-WinRtTask -WinRtTask $script:OcrEngine.RecognizeAsync($softwareBitmap) -ResultType ([Windows.Media.Ocr.OcrResult])
-            }
-            finally { $prepped.Dispose() }
-
-            $text = (($result.Lines | ForEach-Object { $_.Text }) -join ' ').Trim()
-            $outcome = Get-MatchOutcomeFromText $text
-            if ($outcome -ne "Unknown") { return $outcome }
-        }
-    }
+    if ($gold -ge 15 -and $gold -gt 4 * $red) { return "AllyWin" }
+    if ($red -ge 0.3 -and $red -le 6 -and $gold -lt 1) { return "EnemyWin" }
     "Unknown"
 }

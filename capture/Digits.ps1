@@ -156,6 +156,38 @@ public static class OwDigits
         return counts;
     }
 
+    // Counts banner-coloured pixels in rect: {gold, red}. Gold is any amber to
+    // olive hue - green may be slightly *above* red, which the original
+    // BannerColourCounts rejected outright, so every pixel of the dark-gold
+    // VICTORY was thrown away. Grey, blue and near-black pixels count as
+    // neither.
+    public static int[] BannerCounts(Bitmap src, Rectangle r)
+    {
+        r.Intersect(new Rectangle(0, 0, src.Width, src.Height));
+        int gold = 0, red = 0;
+        BitmapData d = src.LockBits(r, ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+        try
+        {
+            byte[] row = new byte[d.Stride];
+            for (int y = 0; y < r.Height; y++)
+            {
+                Marshal.Copy(IntPtr.Add(d.Scan0, y * d.Stride), row, 0, d.Stride);
+                for (int x = 0; x < r.Width; x++)
+                {
+                    int b = row[x * 3], g = row[x * 3 + 1], rr = row[x * 3 + 2];
+                    int max = Math.Max(rr, Math.Max(g, b)), min = Math.Min(rr, Math.Min(g, b));
+                    if (max < 40 || max - min < 20) continue;
+                    if (b >= 0.65 * Math.Min(rr, g)) continue;
+                    double gr = g / (double)Math.Max(1, rr);
+                    if (gr >= 0.55 && gr <= 1.30) gold++;
+                    else if (gr < 0.42 && rr == max) red++;
+                }
+            }
+        }
+        finally { src.UnlockBits(d); }
+        return new int[] { gold, red };
+    }
+
     public static float[] Mean(List<float[]> vs)
     {
         float[] m = new float[vs[0].Length];

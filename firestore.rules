@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Paste into Firebase console -> Firestore Database -> Rules, then Publish.
+//
+// Reading: anyone signed in with a Google account.
+// Editing: only the accounts in editors() - add Lisse's address there.
+// Creating and deleting matches: nobody from the browser. New matches come
+// from the capture scripts on your PC, which use the service-account key and
+// are not subject to these rules at all.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInWithGoogle() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isEditor() {
+      return signedInWithGoogle()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'martinyunilsen@gmail.com'
+        ];
+    }
+
+    // One document per match. The dashboard only ever changes fields on an
+    // existing match (a win/loss, a stat, a hero, a name).
+    match /matches/{matchId} {
+      allow read: if signedInWithGoogle();
+      allow update: if isEditor();
+    }
+
+    // Who is tracked, and the names the "Everyone seen" tab shows. Written
+    // only by the capture scripts.
+    match /meta/{docId} {
+      allow read: if signedInWithGoogle();
+    }
+  }
+}

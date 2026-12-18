@@ -1,0 +1,9 @@
+{
+  "name": "ow-tracker-sync",
+  "private": true,
+  "type": "module",
+  "description": "Uploads matches from the capture side to Firestore, and pulls edits made in the dashboard back down.",
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  }
+}

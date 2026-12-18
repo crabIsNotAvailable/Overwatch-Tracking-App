@@ -26,6 +26,10 @@ param([switch]$Force)
 . "$PSScriptRoot\config.ps1"
 . "$PSScriptRoot\MatchLog.ps1"
 
+# Start from the database's copy, so this never works from - or overwrites -
+# an older version of edits made in the dashboard.
+Sync-FromDatabase -MatchesPath $MatchesJsonPath -RosterPath $RosterJsonPath -TrackedPlayers $TrackedPlayers -TrackedAliases $TrackedPlayerAliases
+
 $matchesToFix = @(Import-MatchLog -Path $MatchesJsonPath)
 if ($matchesToFix.Count -eq 0) { Write-Host "No matches logged yet." -ForegroundColor Yellow; exit 0 }
 

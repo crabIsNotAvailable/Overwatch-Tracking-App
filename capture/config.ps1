@@ -19,6 +19,8 @@ $DashboardDir     = Join-Path $RootDir "dashboard"
 # The dashboard is a Vite project now; files the capture scripts generate go in
 # its public folder, which Vite serves and copies into the build untouched.
 $DashboardPublicDir = Join-Path $DashboardDir "public"
+# No longer written - the dashboard reads the database (capture\firebase\sync.mjs).
+# Kept only because the scripts still pass it to Export-DashboardData.
 $DataJsPath       = Join-Path $DashboardPublicDir "data.js"
 $HeroAssetsPath   = Join-Path $RootDir "assets\heroes"
 # Scoreboard crops confirmed to be a given hero - in the game's own framing,

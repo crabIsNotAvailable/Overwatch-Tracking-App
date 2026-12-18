@@ -11,21 +11,22 @@
 //      Matches tab shows the scoreboard as it was read, beside the screenshot
 //      it came from.
 //
-//   3. OCR gets things wrong, so every field is editable. Edits are kept in
-//      this browser and exported as a corrections file that the capture side
-//      folds back into the data - and, for names, into the matcher, so the
-//      same misread is recognised next time.
+//   3. OCR gets things wrong, so every field is editable, and an edit is
+//      saved to the database the moment you make it (src/db.js). The capture
+//      side pulls edits down before it re-reads anything, keeps your values,
+//      and learns corrected names, so the same misread is recognised next time.
 
 import Chart from 'chart.js/auto';
 import { ROLE_ORDER, HERO_ROLES, CANONICAL_MAPS, extractMapName, canonicalMapName } from './heroData.js';
 import { chartTheme, crosshairPlugin, withAlpha } from './chartTheme.js';
+import {
+  saveMatchField, savePlayerField, renamePlayerEverywhere, applyMatchEdit, applyPlayerEdit, isReadOnly,
+} from './db.js';
 
-// OW_DATA, OW_ROSTER, OW_TRACKED_PLAYERS, OW_OWNER and OW_PORTRAITS are not
-// imported: the capture scripts write them as plain scripts into public/,
-// loaded by index.html ahead of this module, so their format never has to
-// know about the build.
+// OW_DATA, OW_ROSTER, OW_TRACKED_PLAYERS and OW_OWNER are filled from the
+// database by db.js before this module is imported; OW_PORTRAITS comes from
+// public/portraits.js.
 
-const CORRECTIONS_KEY = 'owCorrections.v2';
 const STATS = ['Elims', 'Assists', 'Deaths', 'Damage', 'Healing', 'Mitigated'];
 
 // Each stat keeps its series slot in every chart and both themes, so Deaths is
@@ -34,87 +35,88 @@ const STATS = ['Elims', 'Assists', 'Deaths', 'Damage', 'Healing', 'Mitigated'];
 const STAT_SLOT = { Elims: 0, Damage: 0, Assists: 1, Healing: 1, Deaths: 2 };
 
 // ---------------------------------------------------------------------------
-// Corrections
+// Editing - straight to the database
 // ---------------------------------------------------------------------------
 
-function loadCorrections() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CORRECTIONS_KEY));
-    return { matches: parsed?.matches || {}, roster: parsed?.roster || {} };
-  } catch { return { matches: {}, roster: {} }; }
+// One line in the header saying what happened to the last edit. "Saved" fades;
+// a failure stays until the next edit, so it can't be missed.
+let statusTimer = null;
+function setSaveStatus(text, kind = '') {
+  const el = document.getElementById('saveStatus');
+  clearTimeout(statusTimer);
+  el.textContent = text;
+  el.className = `saveStatus ${kind}`;
+  if (kind === 'ok') statusTimer = setTimeout(() => { el.textContent = ''; }, 2500);
 }
 
-let corrections = loadCorrections();
+// The local copy changes first, so the page responds instantly; if the save
+// is refused or fails, the copy is put back and the page redrawn, so what you
+// see never claims a change the database doesn't have.
+async function persist(write, revert) {
+  setSaveStatus('Saving…');
+  try {
+    await write();
+    setSaveStatus('Saved', 'ok');
+  } catch (e) {
+    revert();
+    invalidateMatchCache();
+    setSaveStatus(isReadOnly()
+      ? 'View only - this account can\'t edit'
+      : `Not saved: ${e.message}`, 'error');
+    document.body.classList.toggle('readOnly', isReadOnly());
+    renderAll();
+  }
+}
 
-function saveCorrections() {
-  localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(corrections));
-  invalidateMatchCache();
-  renderSaveBar();
+function rawMatch(id) { return OW_DATA.find(m => m.Id === id); }
+
+function restore(target, snapshot) {
+  for (const k of Object.keys(target)) delete target[k];
+  Object.assign(target, snapshot);
 }
 
 function correctMatchField(matchId, field, value) {
-  corrections.matches[matchId] = corrections.matches[matchId] || { players: {} };
-  corrections.matches[matchId][field] = value;
-  saveCorrections();
+  const match = rawMatch(matchId);
+  const before = structuredClone(match);
+  applyMatchEdit(match, field, value);
+  invalidateMatchCache();
+  persist(() => saveMatchField(matchId, field, value), () => restore(match, before));
 }
 
 function correctPlayerField(matchId, slot, field, value) {
-  const entry = corrections.matches[matchId] = corrections.matches[matchId] || { players: {} };
-  entry.players = entry.players || {};
-  entry.players[slot] = entry.players[slot] || {};
-  entry.players[slot][field] = value;
-  saveCorrections();
+  const match = rawMatch(matchId);
+  const before = structuredClone(match);
+  applyPlayerEdit(match.Players.find(p => p.Slot === slot), field, value);
+  invalidateMatchCache();
+  persist(() => savePlayerField(matchId, slot, field, value), () => restore(match, before));
 }
 
 function renameEverywhere(wasCalled, name) {
-  corrections.roster[wasCalled] = name;
-  saveCorrections();
-}
-
-function countEdits() {
-  let n = Object.keys(corrections.roster).length;
-  for (const m of Object.values(corrections.matches)) {
-    n += Object.keys(m).filter(k => k !== 'players').length;
-    for (const p of Object.values(m.players || {})) n += Object.keys(p).length;
-  }
-  return n;
-}
-
-function renderSaveBar() {
-  const n = countEdits();
-  document.getElementById('saveBar').hidden = n === 0;
-  document.getElementById('saveCount').textContent =
-    `${n} correction${n === 1 ? '' : 's'} pending`;
-}
-
-// Shape matches what capture/Apply-Corrections.ps1 expects.
-function buildCorrectionsFile() {
-  const matches = Object.entries(corrections.matches).map(([Id, edit]) => {
-    const out = { Id };
-    for (const field of ['Outcome', 'Map', 'DurationSeconds', 'Excluded']) {
-      if (edit[field] !== undefined) out[field] = edit[field];
-    }
-    out.Players = Object.entries(edit.players || {}).map(([slot, fields]) => ({
-      Slot: Number(slot), ...fields,
-    }));
-    return out;
-  });
-  const roster = Object.entries(corrections.roster).map(([WasCalled, Name]) => ({ Name, WasCalled }));
-  return { Matches: matches, Roster: roster };
+  // The database write needs the matches as they were, to find who to rename.
+  const affected = OW_DATA.filter(m => m.Players.some(p => p.Name === wasCalled));
+  const before = affected.map(m => structuredClone(m));
+  for (const m of affected) for (const p of m.Players) if (p.Name === wasCalled) applyPlayerEdit(p, 'Name', name);
+  invalidateMatchCache();
+  persist(() => renamePlayerEverywhere(before, wasCalled, name),
+    () => affected.forEach((m, i) => restore(m, before[i])));
 }
 
 // ---------------------------------------------------------------------------
-// Reading the data with corrections applied
+// Reading the data
 // ---------------------------------------------------------------------------
 
-function resolveName(name) {
-  return corrections.roster[name] || name;
+// Which fields of a row were set by a person rather than read off the
+// screenshot - drawn green in the scoreboard.
+function editedFields(player) {
+  const fields = new Set(player.StatsConfirmed || []);
+  if (player.HeroConfirmed) fields.add('Hero');
+  if (player.NameConfirmed) fields.add('Name');
+  return fields;
 }
 
-// Applying corrections over the whole log means rebuilding ~2,200 player
-// objects, and a render asks for it about seven times. Doing that on every
-// edit was what made the page feel like it was reloading. It only changes when
-// a correction changes, so build it once and keep it.
+// Rebuilding ~5,800 player objects on every render made the page feel like it
+// was reloading, and a render asks for them about seven times. They only
+// change when an edit does, so build them once and keep them.
 let matchCache = null;
 let countedCache = null;
 
@@ -125,23 +127,11 @@ function invalidateMatchCache() {
 
 function getMatches() {
   if (matchCache) return matchCache;
-  matchCache = OW_DATA.map(match => {
-    const edit = corrections.matches[match.Id] || {};
-    return {
-      ...match,
-      Map: edit.Map ?? match.Map,
-      Outcome: edit.Outcome ?? match.Outcome,
-      DurationSeconds: edit.DurationSeconds ?? match.DurationSeconds,
-      Excluded: !!(edit.Excluded ?? match.Excluded),
-      Players: match.Players.map(player => {
-        const pe = (edit.players || {})[player.Slot] || {};
-        const merged = { ...player, ...pe };
-        merged.Name = resolveName(merged.Name);
-        merged.edited = new Set(Object.keys(pe));
-        return merged;
-      }),
-    };
-  }).sort((a, b) => new Date(b.Timestamp) - new Date(a.Timestamp));
+  matchCache = OW_DATA.map(match => ({
+    ...match,
+    Excluded: !!match.Excluded,
+    Players: match.Players.map(player => ({ ...player, edited: editedFields(player) })),
+  })).sort((a, b) => new Date(b.Timestamp) - new Date(a.Timestamp));
   return matchCache;
 }
 
@@ -1058,6 +1048,10 @@ function renderMatchDetail() {
     correctMatchField(match.Id, 'DurationSeconds', seconds);
     markStale('overview');
   });
+
+  // Once a save has been refused, this account can only view - stop
+  // offering fields that can't be saved.
+  if (isReadOnly()) host.querySelectorAll('input, select').forEach(el => { el.disabled = true; });
 }
 
 function renderMatches() {
@@ -1106,7 +1100,7 @@ function renderEveryone() {
     const topHero = Object.entries(heroes).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Unknown';
 
     const entry = rosterByName.get(name);
-    const renamed = Object.values(corrections.roster).includes(name);
+    const renamed = items.some(i => i.player.NameConfirmed);
     const status = OW_TRACKED_PLAYERS.includes(name) ? 'Tracked'
       : renamed || entry?.Confirmed ? 'Confirmed'
       : items.some(i => ['Low', 'None'].includes(i.player.NameConfidence)) ? 'Unsure' : 'Read';
@@ -1133,6 +1127,7 @@ function renderEveryone() {
       renderEveryone();
       markStale('overview', 'matches');
     });
+    if (isReadOnly()) input.disabled = true;
   });
 }
 
@@ -1151,7 +1146,6 @@ function renderMatchCount() {
 function renderAll() {
   stale.clear();
   renderMatchCount();
-  renderSaveBar();
   renderOverview();
   renderMatches();
   renderEveryone();
@@ -1198,24 +1192,7 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 // canvases have colours baked in, and they live on the Overview.
 window.addEventListener('owthemechange', () => markStale('overview'));
 
-document.getElementById('downloadBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(buildCorrectionsFile(), null, 2)], { type: 'application/json' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'ow-corrections.json';
-  link.click();
-  URL.revokeObjectURL(link.href);
-});
-
-document.getElementById('discardBtn').addEventListener('click', () => {
-  if (!confirm('Discard all pending corrections?')) return;
-  corrections = { matches: {}, roster: {} };
-  saveCorrections();
-  renderAll();
-});
-
-// Called by main.js once the theme is settled, so the first charts are drawn
-// in the right colours.
+// Called by main.js once you're signed in and the matches have loaded.
 export function start() {
   renderAll();
   showTab(location.hash.slice(1));

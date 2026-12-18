@@ -12,3 +12,16 @@ data/*.before-*.json
 data/matches.backup.json
 
 # node_modules/ and dist/ are ignored in dashboard/.gitignore.
+
+# Firebase service-account key for the watcher's uploads. It grants full
+# write access to the database, so it must never reach the public repo.
+secrets/
+*service-account*.json
+
+# Written by the capture scripts for the database sync: derived from
+# config.ps1, and a queue of uploads that failed while offline.
+data/dashboard-meta.json
+data/sync-pending.json
+
+# Dependencies, wherever an npm project lives (dashboard/, capture/firebase/).
+node_modules/
